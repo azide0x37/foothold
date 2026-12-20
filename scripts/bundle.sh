@@ -37,7 +37,7 @@ rm -- dist/modules.tmp dist/modules.sorted
 name="foothold-$("$go_bin" env GOOS)-$("$go_bin" env GOARCH)"
 # An explicit manifest keeps operator-created kits and profiles out of bundles.
 COPYFILE_DISABLE=1 tar -czf "dist/$name.tar.gz" README.md SECURITY.md LICENSE THIRD_PARTY.md \
-    CONTRIBUTING.md docs/hardware.md docs/automation.md docs/portal.png docs/handoff.png docs/sharing.png \
+    CONTRIBUTING.md docs/hardware.md docs/automation.md docs/portal.png docs/handoff.png docs/sharing.png docs/home.png \
     internal/portal/web/jsQR.LICENSE dist/THIRD_PARTY_NOTICES.txt \
     examples/foothold-catalog@.service dist/foothold-linux-amd64 dist/foothold-linux-arm64 \
     dist/foothold dist/footholdd-armv6 dist/footholdd-arm64

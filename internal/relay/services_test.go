@@ -30,7 +30,7 @@ func TestGrantAndRevokeThroughWireGuard(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		srv := http.Server{Handler: catalog.Handler(cfg.Address, priv, func(context.Context) ([]netip.AddrPort, error) { return want, nil })}
+		srv := http.Server{Handler: catalog.Handler(cfg.Address, priv, config.Listings{2283: {Name: "Photo albums", Scheme: "http"}}, func(context.Context) ([]netip.AddrPort, error) { return want, nil })}
 		go srv.Serve(l)
 		t.Cleanup(func() { srv.Close() })
 		for _, a := range want {
@@ -51,11 +51,11 @@ func TestGrantAndRevokeThroughWireGuard(t *testing.T) {
 		}
 	})
 	got, err := wg.Grants(t.Context())
-	if err != nil || !slices.Equal(got, want) {
+	if err != nil || !slices.Equal(got.Services, want) || got.Listings[2283].Name != "Photo albums" {
 		t.Fatal("catalog failed over WG", got, err)
 	}
 	p := ports{active: map[netip.AddrPort]binding{}, dial: wg.dial}
-	for _, a := range got {
+	for _, a := range got.Services {
 		client, local := net.Pipe()
 		child, cancel := context.WithCancel(t.Context())
 		ln, err := net.Listen("tcp4", "127.0.0.1:0")
@@ -95,7 +95,7 @@ func TestGrantAndRevokeThroughWireGuard(t *testing.T) {
 	if _, err := wg.dial(t.Context(), netip.MustParseAddrPort("192.168.1.11:1883")); err == nil {
 		t.Fatal("accepted unpinned destination")
 	}
-	if _, err := wg.transport.DialContext(t.Context(), "tcp", got[0].String()); err == nil {
+	if _, err := wg.transport.DialContext(t.Context(), "tcp", got.Services[0].String()); err == nil {
 		t.Fatal("Jellyfin transport crossed into TCP shares")
 	}
 }

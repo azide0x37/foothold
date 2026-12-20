@@ -30,7 +30,8 @@ func TestFreshPeerBoundResponse(t *testing.T) {
 	active := []netip.AddrPort{netip.MustParseAddrPort("192.168.0.4:1883")}
 	var loadErr error
 	hits := 0
-	h := Handler(peer, priv, func(context.Context) ([]netip.AddrPort, error) { hits++; return active, loadErr })
+	labels := config.Listings{1883: {Scheme: "tcp", Name: "MQTT"}, 2283: {Scheme: "http", Name: "Photos"}}
+	h := Handler(peer, priv, labels, func(context.Context) ([]netip.AddrPort, error) { hits++; return active, loadErr })
 	remote := peer.String() + ":12345"
 	var recorded []byte
 	via := route(func(r *http.Request) (*http.Response, error) {
@@ -42,22 +43,41 @@ func TestFreshPeerBoundResponse(t *testing.T) {
 		return w.Result(), nil
 	})
 	got, err := Fetch(t.Context(), shares, via)
-	if err != nil || !slices.Equal(got, active) {
+	if err != nil || !slices.Equal(got.Services, active) || len(got.Listings) != 1 || got.Listings[1883] != labels[1883] {
 		t.Fatal(got, err)
 	}
 	reject := func(via route) {
 		t.Helper()
 		got, err := Fetch(t.Context(), shares, via)
-		if err == nil || got != nil {
+		if err == nil || got.Services != nil {
 			t.Fatal("accepted invalid response", got, err)
 		}
 	}
 	reject(func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(recorded))}, nil
 	})
+	// A valid signed list must also cover any display metadata.
+	reject(func(r *http.Request) (*http.Response, error) {
+		res, err := via(r)
+		if err != nil {
+			return nil, err
+		}
+		res.Body.Close()
+		res.Body = io.NopCloser(bytes.NewReader(bytes.Replace(recorded, []byte("MQTT"), []byte("Other"), 1)))
+		return res, nil
+	})
+	// Older appliances do not send the directory feature header.
+	legacy, err := Fetch(t.Context(), shares, route(func(r *http.Request) (*http.Response, error) {
+		r.Header.Del("Foothold-Directory")
+		return via(r)
+	}))
+	if err != nil || legacy.Listings != nil || !slices.Equal(legacy.Services, active) {
+		t.Fatal("old catalog format changed")
+	}
+	before := hits
 	remote = "10.2.2.4:12345"
 	reject(via)
-	if hits != 1 {
+	if hits != before {
 		t.Fatal("unauthorized source triggered controller read")
 	}
 	remote = peer.String() + ":12345"

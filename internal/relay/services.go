@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/azide0x37/foothold/internal/catalog"
+	"github.com/azide0x37/foothold/internal/config"
 )
 
 // A listener has exactly one pinned target. Clients do not supply a URL,
@@ -109,12 +110,14 @@ func (p *ports) serve(ctx context.Context, in net.Conn, target netip.AddrPort) {
 type serviceStatus struct {
 	Dynamic, Paused, Conflict bool
 	Ports                     []uint16
+	Listings                  config.Listings
+	reachable                 func() []uint16
 }
 
 // Grants retrieves a fresh signed list through the same path on the Pi and during preflight.
-func (t *Tunnel) Grants(ctx context.Context) ([]netip.AddrPort, error) {
+func (t *Tunnel) Grants(ctx context.Context) (catalog.Snapshot, error) {
 	if !t.shares.Dynamic() {
-		return nil, errors.New("no service catalog on this card")
+		return catalog.Snapshot{}, errors.New("no service catalog on this card")
 	}
 	via := &http.Transport{DisableKeepAlives: true, DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
 		if network != "tcp" || address != t.shares.Catalog.String() {
@@ -134,11 +137,14 @@ func (t *Tunnel) services(ctx context.Context, lan netip.Prefix, done chan<- str
 	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
 	for {
-		status := &serviceStatus{Dynamic: shares.Dynamic()}
+		status := &serviceStatus{Dynamic: shares.Dynamic(), Listings: shares.Listings}
 		want := shares.Fixed
 		if shares.Dynamic() {
-			var err error
-			want, err = t.Grants(ctx)
+			grants, err := t.Grants(ctx)
+			want = grants.Services
+			if grants.Listings != nil {
+				status.Listings = grants.Listings
+			}
 			if err != nil {
 				if ctx.Err() == nil {
 					log.Print("additional TCP services paused: ", err)
@@ -158,6 +164,15 @@ func (t *Tunnel) services(ctx context.Context, lan netip.Prefix, done chan<- str
 			status.Ports = append(status.Ports, addr.Port())
 		}
 		slices.Sort(status.Ports)
+		if !shares.Dynamic() && len(status.Ports) > 0 {
+			// Freeze the set of bound targets. A browser can never select
+			// the destination or trigger more than one check per interval.
+			targets := make([]netip.AddrPort, 0, len(p.active))
+			for addr := range p.active {
+				targets = append(targets, addr)
+			}
+			status.reachable = sync.OnceValue(func() []uint16 { return t.reachable(ctx, targets) })
+		}
 		if shares.Dynamic() || len(shares.Fixed) > 0 {
 			t.listeners.Store(status)
 		}
@@ -167,4 +182,37 @@ func (t *Tunnel) services(ctx context.Context, lan netip.Prefix, done chan<- str
 		case <-ticker.C:
 		}
 	}
+}
+
+// A reserved listener only proves that the Pi has a local socket. In fixed
+// mode confirm the pinned service accepts TCP over WireGuard before listing it.
+// No application bytes are sent. There is no background traffic without viewers.
+func (t *Tunnel) reachable(ctx context.Context, targets []netip.AddrPort) []uint16 {
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, 8)
+	results := make(chan uint16, len(targets))
+	for _, a := range targets {
+		if ctx.Err() != nil {
+			break
+		}
+		slots <- struct{}{}
+		wg.Go(func() {
+			defer func() { <-slots }()
+			connect, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+			defer cancel()
+			c, err := t.dial(connect, a)
+			if err == nil {
+				c.Close()
+				results <- a.Port()
+			}
+		})
+	}
+	wg.Wait()
+	close(results)
+	var active []uint16
+	for port := range results {
+		active = append(active, port)
+	}
+	slices.Sort(active)
+	return active
 }

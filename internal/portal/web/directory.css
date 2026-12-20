@@ -1,0 +1,125 @@
+:root{
+ color-scheme:light dark;
+ --paper:#f7f8f2;--ink:#133a35;--sub:#516862;--rule:#c8d4cc;
+ --sun:#baf766;--accent:#155b48;--pine:#91c5a3;--panel:#ecf0e7;
+ font:100%/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0}
+main{max-width:45rem;margin:0 auto;padding:clamp(1.15rem,6vh,4rem) clamp(1.1rem,5vw,2.5rem) 3rem}
+header,.brand,.device,.intro,button,.open,.refresh,summary,.tv{display:flex;align-items:center}
+header,.intro,.tv{justify-content:space-between;gap:1rem}
+.brand{gap:.55rem;letter-spacing:-.045em;font-weight:720;font-size:1.4rem;view-transition-name:brand}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:1.22rem;height:1.22rem;flex:none}
+button,a{font:inherit;color:inherit;text-decoration:none}
+button,a,summary{cursor:pointer;touch-action:manipulation}
+button,.open,.refresh{gap:.45rem;justify-content:center;font-size:.93rem;line-height:1.2;font-weight:620;border-radius:.8rem;min-height:2.8rem}
+button,.open{min-width:6.5rem;padding:.68rem .85rem}
+button{background:transparent;border:1px solid var(--rule)}
+button[hidden]{display:none}
+.refresh{color:var(--sub);padding:0 .45rem;margin-right:-.45rem}
+.refresh svg{width:1.15rem;height:1.15rem;stroke-width:2.3}
+.preview{font-size:.82rem;letter-spacing:.015em;text-align:center;color:var(--sub)}
+.intro{margin:clamp(2.2rem,7vh,4.5rem) 0 1.55rem;align-items:center}
+h1,h2,p,ul{margin:0}
+h1{font-size:clamp(2.05rem,6vw,2.9rem);font-weight:725;line-height:1.08;letter-spacing:-.055em;text-wrap:balance}
+.device,code{font:.92rem/1.5 ui-monospace,"SFMono-Regular",monospace;color:var(--sub);overflow-wrap:anywhere}
+.device{gap:.48rem;margin-top:.72rem}
+.device svg{color:var(--accent);stroke-width:2.2}
+.cabin{width:31%;height:auto;stroke-width:2.1;overflow:visible}
+.sun{fill:var(--sun);stroke:none}
+g .sun{stroke:currentColor}
+.roof{fill:var(--ink)}
+.pine{fill:var(--pine)}
+.light{stroke:var(--paper)}
+.ground{fill:var(--paper)}
+#directory{view-transition-name:services;border-top:1px solid var(--rule)}
+.message{margin:1rem 0;padding:.75rem 1rem;border-left:3px solid var(--accent);background:var(--panel)}
+ul{list-style:none;padding:0}
+li{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:1.1rem;padding:1.45rem 0;border-bottom:1px solid var(--rule)}
+.icon{width:3.65rem;aspect-ratio:1;border-radius:1.12rem;display:grid;place-items:center;background:#d8ecdd;color:#185849}
+.icon svg{width:54%;height:54%;stroke-width:2.15}
+.film{background:#e7e0fb;color:#5c479a}
+.photo{background:#ffe5cc;color:#9d491c}
+.radio{background:#dce9f8;color:#265780}
+.about{overflow-wrap:anywhere}
+h2{font-size:1.31rem;line-height:1.22;font-weight:670;letter-spacing:-.032em}
+.about p,.about code{margin-top:.23rem;color:var(--sub);display:block}
+.about p{font-size:.97rem}
+.about code{font-size:.87rem;user-select:all}
+.open{background:var(--ink);color:var(--paper)}
+.open svg{width:1rem;height:1rem;stroke-width:2.4}
+.copy svg{height:1.1rem;width:1.1rem}
+.wait{font-size:.92rem;color:var(--sub)}
+details{margin-top:1.55rem;border-radius:1rem;background:var(--panel);padding:0 1.1rem}
+summary{padding:1.1rem 0;list-style:none;gap:.72rem;font-weight:625;letter-spacing:-.01em}
+summary::-webkit-details-marker{display:none}
+summary svg{stroke-width:1.8;width:1.35rem;height:1.35rem}
+.chevron{margin-left:auto}
+details[open] .chevron{transform:rotate(180deg)}
+details p{color:var(--sub);max-width:50ch}
+.tv{padding:1rem 0 1.1rem;flex-wrap:wrap}
+.tv code{font-weight:650;color:var(--ink);user-select:all}
+.tv button{border-color:var(--sub)}
+.feedback{font-size:.9rem;color:var(--sub);text-align:center;min-height:1.35rem;margin-top:1rem}
+:focus-visible{outline:.18rem solid var(--accent);outline-offset:4px}
+.copy.done{color:#133a35;background:var(--sun);border-color:var(--sun)}
+@media (hover:hover){
+ .open:hover{background:var(--accent);color:var(--paper)}
+ .copy:hover,.refresh:hover{border-color:var(--accent);color:var(--accent)}
+ .copy.done:hover{color:#133a35}
+ summary:hover{color:var(--accent)}
+}
+@media (max-width:36rem){
+ main{padding-top:1.25rem}
+ .brand{font-size:1.23rem}
+ .brand img{width:2.15rem;height:2.15rem}
+ .intro{position:relative;margin:2.5rem 0 1.5rem}
+ .intro>div{width:100%}
+ h1{max-width:65%;font-size:clamp(2.05rem,8.5vw,2.6rem)}
+ .device{font-size:.81rem;margin-top:.8rem;max-width:66%}
+ .cabin{position:absolute;right:0;top:0;width:33%}
+ li{padding:1.14rem 0;gap:.7rem}
+ .icon{width:2.8rem;border-radius:.9rem}
+ h2{font-size:1.13rem}
+ .about p{font-size:.87rem}
+ .about code{font-size:.79rem}
+ .endpoint{row-gap:.25rem}
+ .endpoint .about{display:contents}
+ .endpoint h2{grid-column:2;grid-row:1}
+ .endpoint .copy{grid-column:3;grid-row:1}
+ .endpoint code{grid-column:2/4;grid-row:2;margin:0}
+ .open,button{min-width:5.2rem;padding:.6rem .7rem;font-size:.88rem;gap:.3rem}
+ .open svg,.copy svg{width:1rem;height:1rem}
+ details{margin-top:1.18rem;padding:0 .9rem}
+ summary{font-size:.96rem;gap:.55rem}
+}
+@media (max-width:21rem){
+ .device{max-width:none}
+ .icon{width:2.4rem}
+ li{gap:.6rem}
+ .open,button{min-width:4.2rem}
+ .open svg,.copy svg{display:none}
+ .brand{font-size:1.08rem}
+ .refresh{font-size:.84rem}
+}
+@media (prefers-color-scheme:dark){
+ :root{--paper:#102422;--ink:#eff8ef;--sub:#b4c9bf;--rule:#37504b;--accent:#baf766;--panel:#1b3430;--pine:#36715c}
+ .cabin .sun{fill:#5d9738}
+ .cabin .roof{fill:#c4dbce}
+ .open{background:var(--sun);color:#133a35}
+ .open:hover{background:#d2ff95}
+ .icon{background:#28473b;color:#b5e7cb}
+ .film{background:#362f54;color:#d3c2ff}
+ .photo{background:#533729;color:#ffbc8d}
+ .radio{background:#203e53;color:#a8d5ff}
+}
+@media (prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ button,.refresh,.open,.chevron{transition:background .16s,color .16s,transform .16s}
+ button:active,.open:active,.refresh:active{transform:scale(.96)}
+ .refresh[aria-busy=true] svg{animation:spin .7s linear infinite}
+ @keyframes spin{to{transform:rotate(360deg)}}
+ ::view-transition-group(services){animation-duration:.17s}
+}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}}

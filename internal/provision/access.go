@@ -165,7 +165,7 @@ func (o Owner) Catalog(ctx context.Context, c *unifi.Client) error {
 		}
 		return o.services(rules)
 	}
-	handler := catalog.Handler(o.Boundary.Peer, ed25519.PrivateKey(o.SigningKey), load)
+	handler := catalog.Handler(o.Boundary.Peer, ed25519.PrivateKey(o.SigningKey), o.Shares.Listings, load)
 	srv := http.Server{Handler: handler, MaxHeaderBytes: 4096, ReadTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 10 * time.Second}
 	stop := context.AfterFunc(ctx, func() { srv.Close() })
 	defer stop()

@@ -43,7 +43,7 @@ func New(o Options) http.Handler {
 	rand.Read(b[:])
 	token := hex.EncodeToString(b[:])
 	var submitted atomic.Bool
-	tvAddress := config.Setup{ID: o.ID}.TVAddress()
+	homeURL := config.Setup{ID: o.ID}.HomeURL()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self' 'nonce-"+token+"'; img-src 'self' blob:; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
@@ -54,10 +54,10 @@ func New(o Options) http.Handler {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.WriteHeader(status)
 			_ = page.Execute(w, struct {
-				ID, Token, Message, TVAddress, Services string
-				Demo, Joining                           bool
+				ID, Token, Message, HomeURL, Services string
+				Demo, Joining                         bool
 			}{
-				o.ID, token, msg, tvAddress, o.Services, o.Demo, joining,
+				o.ID, token, msg, homeURL, o.Services, o.Demo, joining,
 			})
 		}
 		if r.Host != o.Host && r.Host != o.Host+":80" {

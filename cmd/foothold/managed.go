@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/azide0x37/foothold/internal/config"
 	"github.com/azide0x37/foothold/internal/kit"
 	"github.com/azide0x37/foothold/internal/provision"
 	"github.com/azide0x37/foothold/internal/unifi"
@@ -64,6 +65,9 @@ func managed(args []string) error {
 		f.StringVar(&disk, "erase-disk", "", "ERASE this explicit macOS removable whole disk using Raspberry Pi Imager (requires --image and --apply)")
 	} else {
 		f.StringVar(&owner, "owner", "", "private operator file for this household")
+	}
+	if command == "provision" || command == "catalog" {
+		f.Func("service", "label a directory entry, e.g. '3000=http:Family recipes' (repeatable, http/https/tcp)", opt.Listings.Add)
 	}
 	switch command {
 	case "provision":
@@ -189,7 +193,7 @@ func managed(args []string) error {
 		if err = plan.Apply(ctx, client); err != nil {
 			return err
 		}
-		fmt.Println("The Pi will use", plan.Owner.LocalName, "on the TV network.")
+		fmt.Printf("Open http://%s/ on the TV network.\n", plan.Owner.LocalName)
 		fmt.Println("Verified gateway policy. Keep", filepath.Join(opt.Out, "owner.json"), "on Alice's side.")
 		return finish()
 	}
@@ -201,6 +205,15 @@ func managed(args []string) error {
 		return err
 	}
 	if command == "catalog" {
+		if err := opt.Listings.Validate(state.Shares.Catalog.Port()); err != nil {
+			return err
+		}
+		if state.Shares.Listings == nil {
+			state.Shares.Listings = make(config.Listings)
+		}
+		for port, item := range opt.Listings {
+			state.Shares.Listings[port] = item
+		}
 		return state.Catalog(root, client)
 	}
 	summary, err := state.Change(ctx, client, host, ports, command == "grant", apply)

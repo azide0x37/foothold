@@ -215,7 +215,16 @@ func (t *Tunnel) Serve(ctx context.Context, iface, host string) error {
 	var ready atomic.Pointer[Identity]
 	srv := &http.Server{Handler: handler(lan, host, &ready, t.proxy(lan), &t.listeners), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10, ErrorLog: log.New(io.Discard, "", 0)}
 	defer srv.Close()
-	failures := make(chan error, 2)
+	failures := make(chan error, 3)
+	// The setup AP and its HTTP server have stopped. Bind only the current
+	// Wi-Fi address. An occupied port must not take down playback or discovery.
+	if web, err := net.ListenTCP("tcp4", net.TCPAddrFromAddrPort(netip.AddrPortFrom(lan.Addr(), 80))); err != nil {
+		log.Print("Service page unavailable: ", err)
+	} else {
+		home := &http.Server{Handler: t.directory(lan, host, &ready), ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192, ErrorLog: log.New(io.Discard, "", 0)}
+		defer home.Close()
+		go func() { failures <- home.Serve(web) }()
+	}
 	go func() { failures <- srv.Serve(tcp) }()
 	go func() { failures <- answerDiscovery(udp, lan, &ready) }()
 	ticker := time.NewTicker(10 * time.Second)

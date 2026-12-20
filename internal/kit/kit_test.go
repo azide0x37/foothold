@@ -18,7 +18,7 @@ func TestFirstBoot(t *testing.T) {
 	if bytes.Contains(b, []byte(s.Password)) || bytes.Contains(b, []byte("@COUNTRY@")) || bytes.Contains(b, []byte("@HOST@")) {
 		t.Fatal("secret in cloud-init or unresolved template variable")
 	}
-	for _, required := range []string{"#cloud-config", s.Host(), "do_wifi_country GB", "net.ipv4.ip_forward=0", "DynamicUser=yes", "LoadCredential=tunnel.json:", "rm -- setup.json tunnel.json", "enable --now --no-block foothold-wifi.service"} {
+	for _, required := range []string{"#cloud-config", s.Host(), "do_wifi_country GB", "net.ipv4.ip_forward=0", "DynamicUser=yes", "AmbientCapabilities=CAP_NET_BIND_SERVICE", "SocketBindAllow=ipv4:tcp:80", "SocketBindDeny=1-1023", "LoadCredential=tunnel.json:", "rm -- setup.json tunnel.json", "enable --now --no-block foothold-wifi.service"} {
 		if !bytes.Contains(b, []byte(required)) {
 			t.Fatal("missing", required)
 		}
@@ -40,7 +40,7 @@ func TestFirstBoot(t *testing.T) {
 		}
 	}
 	html, err := card(s)
-	if err != nil || !bytes.Contains(html, []byte(s.SSID())) || !bytes.Contains(html, []byte("data:image/png;base64,")) || !bytes.Contains(html, []byte(s.Host()+".local:8096")) {
+	if err != nil || !bytes.Contains(html, []byte(s.SSID())) || !bytes.Contains(html, []byte("data:image/png;base64,")) || !bytes.Contains(html, []byte(s.HomeURL())) {
 		t.Fatal("missing card instructions")
 	}
 }

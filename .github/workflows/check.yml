@@ -12,5 +12,5 @@ jobs:
           go-version-file: go.mod
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends network-manager mtools
       - run: make check bundle
-      - run: npm ci --prefix tests --ignore-scripts && node tests/portal.mjs
+      - run: npm ci --prefix tests --ignore-scripts && node tests/portal.mjs && node tests/directory.mjs
       - run: git diff --exit-code -- go.mod go.sum

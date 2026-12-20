@@ -30,9 +30,9 @@ try {
   const peer = JSON.parse(readFileSync(join(out, "bootfs/tunnel.json")));
   assert.match(setup.ID, /^[a-z]{2,4}-[a-z]{2,4}$/);
   const host = "foothold-" + setup.ID;
-  const tvAddress = "http://" + host + ".local:8096/tv";
+  const homeURL = "http://" + host + ".local/";
   assert(readFileSync(join(out, "bootfs/user-data"), "utf8").includes("hostname: '" + host + "'"));
-  assert(card.includes(tvAddress) && result.includes(tvAddress));
+  assert(card.includes(homeURL) && result.includes(homeURL));
   assert.equal(peer.PrivateKey, privateKey);
   assert(!card.includes(privateKey) && !result.includes(privateKey) && !result.includes(setup.Password));
   assert(!JSON.stringify(peer).includes("0.0.0.0/0"));
@@ -46,10 +46,10 @@ try {
   phone.on("request", r => requests.push(r));
   await phone.goto(pathToFileURL(join(out,"card.html")).href);
   const image = await phone.locator("img").first().screenshot();
-  const tvQR = await phone.locator(".tv img").screenshot();
+  const homeQR = await phone.locator(".tv img").screenshot();
   await phone.goto(url);
   await phone.screenshot({path:"dist/portal.png",fullPage:true});
-  const tvLink = await phone.evaluate(async data => {
+  const homeLink = await phone.evaluate(async data => {
     const source = new Image();
     const url = URL.createObjectURL(new Blob([new Uint8Array(data)], {type:"image/png"}));
     source.src=url;
@@ -61,8 +61,8 @@ try {
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
     URL.revokeObjectURL(url);
     return jsQR(pixels.data,pixels.width,pixels.height)?.data;
-  }, Array.from(tvQR));
-  assert.equal(tvLink, tvAddress);
+  }, Array.from(homeQR));
+  assert.equal(homeLink, homeURL);
   assert(await phone.locator("#import").isVisible());
   assert(await phone.evaluate(() => document.body.scrollWidth <= innerWidth));
   assert.deepEqual(await phone.evaluate(() => parseWiFi("WIFI:S:Camp\\; site;T:WPA;P:good\\:one\\\\two;;")), {name:"Camp; site",key:"good:one\\two"});
@@ -79,7 +79,7 @@ try {
   await phone.locator("#toggle").click();
   await phone.locator(".join").click();
   await phone.getByText("Switch back to Wi-Fi.").waitFor();
-  assert.equal(await phone.locator(".url").getAttribute("href"),"http://foothold-calm-fox.local:8096/tv");
+  assert.equal(await phone.locator(".url").getAttribute("href"),"http://foothold-calm-fox.local/");
   await phone.waitForTimeout(350);
   await phone.screenshot({path:"dist/handoff.png",fullPage:true});
   const posts=requests.filter(r=>r.method()==="POST");

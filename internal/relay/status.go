@@ -40,6 +40,7 @@ section code{background:transparent;color:inherit;border:1px solid #8ba29b;font-
 {{if .Conflict}}<p>One or more ports couldn’t open on this Pi.</p>{{end}}
 </section>
 {{end}}
+<p><a href="http://{{.IP}}/">All shared services</a></p>
 </main></html>`))
 
 func status(w http.ResponseWriter, ip string, ready bool, services *serviceStatus) {

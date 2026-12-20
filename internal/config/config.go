@@ -30,7 +30,7 @@ type Setup struct {
 func (s Setup) SSID() string      { return "Foothold-" + s.ID }
 func (s Setup) Host() string      { return strings.ToLower(s.SSID()) }
 func (s Setup) LocalName() string { return s.Host() + ".local" }
-func (s Setup) TVAddress() string { return fmt.Sprintf("%s:%d/tv", s.LocalName(), MediaPort) }
+func (s Setup) HomeURL() string   { return "http://" + s.LocalName() + "/" }
 
 func NewSetup(country string) (Setup, error) {
 	s := Setup{

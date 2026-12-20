@@ -90,7 +90,32 @@ Run `systemctl daemon-reload` and `systemctl enable --now foothold-catalog@bob.s
 
 The Pi requests a fresh signed list every 30 seconds through WireGuard. The publisher checks the source address and reads the named destination rules. The Pi validates the signature, request challenge, pinned hosts and unique ports. A withdrawal closes the listener and its open streams on the next update. An unavailable or invalid reply pauses extra services after the next poll and its timeout of up to 15 seconds. Jellyfin has a separate path. The publisher can be stopped to suspend live extras, but the gateway is the enforcement point for a device with a copied key.
 
-To share TCP 1883 and 2283, run the same `grant` command as for fixed cards or add both to the UniFi rule alongside 8096 and 9477. Bob can refresh the small QR link to see the addresses. The page lists listeners and does not test application health.
+To share TCP 1883 and 2283, run the same `grant` command as for fixed cards or add both to the UniFi rule alongside 8096 and 9477. Bob can scan the smaller QR to see his services.
+
+## Service directory
+
+The Pi serves its directory on HTTP port 80 after leaving setup mode. The CLI, setup handoff and smaller QR give Bob the complete address. The local hostname and numeric IP both work. When Bob visits by IP, the links use that IP so clients without mDNS can still open apps. The old TV address on port 8096 still works. Existing cards need an updated kit and first-boot configuration to add the port 80 listener.
+
+The default entries use these conventions. Override a port’s label if your service differs.
+
+| TCP port | Entry | Action |
+| --- | --- | --- |
+| 8096 | Jellyfin | Open when the library responds |
+| 2283 | [Immich](https://docs.immich.app/overview/quick-start/) | Open via HTTP |
+| 8123 | [Home Assistant](https://www.home-assistant.io/getting-started/onboarding/) | Open via HTTP |
+| 1883 or 8883 | MQTT or MQTT over TLS | Copy host and port |
+| Other | TCP and the port number | Copy host and port |
+
+For custom services, repeat `--service 'PORT=PROTOCOL:Display name'` on `provision`. Use `http` or `https` for a browser link and `tcp` for a copy button. Only the Pi’s own host and port are used. HTTPS requires the service certificate to match the name used by Bob.
+
+```sh
+./dist/foothold provision --name bob --country US --jellyfin 192.168.20.10 \
+  --allow 3000,1883 --service '3000=http:Family recipes' --service '1883=tcp:Home sensors'
+```
+
+Adding a label alone never grants access. On a fixed card the corresponding port must also be allowed or reserved. For live cards you can label a new port later by running the publisher with `foothold catalog --owner bob/owner.json --service '3000=http:Family recipes'`. Keep that option on the publisher command for future restarts. The publisher signs only labels for active ports. Older publishers and clients continue to exchange port lists.
+
+The browser refreshes every 15 seconds while visible. The Pi updates its local snapshot every 30 seconds. Live mode shows the latest signed grants with working local listeners, even if an upstream application is briefly down. Fixed mode has no live policy feed. When somebody opens the page, it checks only prepared, bound destinations through WireGuard, once per snapshot. It opens and closes a TCP connection without sending application data. Blocked or unreachable destinations are hidden. Apps still handle sign-in. Jellyfin uses its existing health check in both modes.
 
 ## Failures and retirement
 

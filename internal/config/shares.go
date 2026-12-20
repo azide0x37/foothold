@@ -16,6 +16,7 @@ const MaxPorts = 32
 // listeners whose authorization is enforced at the gateway. Catalog mode only
 // listens for signed, active grants to one of the explicitly pinned hosts.
 type Shares struct {
+	Listings        Listings         `json:",omitempty"`
 	Fixed           []netip.AddrPort `json:",omitempty"`
 	Hosts           []netip.Addr     `json:",omitempty"`
 	Catalog         netip.AddrPort   `json:",omitzero"`
@@ -53,6 +54,12 @@ func (s Shares) Validate(peer netip.Addr) error {
 		}
 	} else if len(s.VerificationKey) != 0 {
 		return errors.New("unexpected catalog key")
+	}
+	if err := s.Listings.Validate(s.Catalog.Port()); err != nil {
+		return err
+	}
+	if !s.Dynamic() && len(s.Listings.For(s.Fixed)) != len(s.Listings) {
+		return errors.New("each service label needs a port in --allow or --reserve")
 	}
 	return s.Check(s.Fixed)
 }

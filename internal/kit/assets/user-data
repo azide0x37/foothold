@@ -39,7 +39,7 @@ write_files:
     permissions: '0644'
     content: |
       [Unit]
-      Description=Foothold Jellyfin relay
+      Description=Foothold service directory and Jellyfin relay
       After=foothold-wifi.service
       Requires=foothold-wifi.service
       StartLimitIntervalSec=0
@@ -58,7 +58,10 @@ write_files:
       ProtectKernelTunables=yes
       ProtectControlGroups=yes
       ProtectKernelModules=yes
-      CapabilityBoundingSet=
+      CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+      AmbientCapabilities=CAP_NET_BIND_SERVICE
+      SocketBindAllow=ipv4:tcp:80
+      SocketBindDeny=1-1023
       RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
       LimitCORE=0
       Environment=GOMEMLIMIT=115MiB

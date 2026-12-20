@@ -24,6 +24,7 @@ import (
 )
 
 type Options struct {
+	Listings                                             config.Listings
 	Name, Console, Site, Server, Endpoint, VPN, Internal string
 	Media, Country, Profile                              string
 	Allow, Reserve, Catalog                              string
@@ -81,7 +82,7 @@ func New(ctx context.Context, c *unifi.Client, o Options) (*Plan, error) {
 		return nil, err
 	}
 	all := append(slices.Clone(enabled), standby...)
-	shares := config.Shares{Hosts: []netip.Addr{media}}
+	shares := config.Shares{Hosts: []netip.Addr{media}, Listings: o.Listings}
 	for _, a := range all {
 		if !slices.Contains(shares.Hosts, a.Addr()) {
 			shares.Hosts = append(shares.Hosts, a.Addr())

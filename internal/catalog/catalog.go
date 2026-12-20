@@ -23,6 +23,7 @@ const Path = "/v1/services"
 type Snapshot struct {
 	Nonce    string
 	Services []netip.AddrPort
+	Listings config.Listings `json:",omitempty"`
 }
 type reply struct {
 	Snapshot  Snapshot
@@ -35,7 +36,7 @@ func data(s Snapshot) []byte {
 }
 
 // Handler is bound to one peer's WireGuard source, never a forwarded header.
-func Handler(peer netip.Addr, private ed25519.PrivateKey, load func(context.Context) ([]netip.AddrPort, error)) http.Handler {
+func Handler(peer netip.Addr, private ed25519.PrivateKey, labels config.Listings, load func(context.Context) ([]netip.AddrPort, error)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		addr, err := netip.ParseAddrPort(r.RemoteAddr)
@@ -53,14 +54,18 @@ func Handler(peer netip.Addr, private ed25519.PrivateKey, load func(context.Cont
 			http.Error(w, "no verified policy", 503)
 			return
 		}
-		s := Snapshot{nonce, targets}
+		s := Snapshot{Nonce: nonce, Services: targets}
+		// Clients predating directory support verify the original signed fields.
+		if r.Header.Get("Foothold-Directory") == "1" {
+			s.Listings = labels.For(targets)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(reply{s, ed25519.Sign(private, data(s))})
 	})
 }
 
 // Fetch uses only the caller-supplied WireGuard transport and follows no redirects.
-func Fetch(ctx context.Context, s config.Shares, via http.RoundTripper) ([]netip.AddrPort, error) {
+func Fetch(ctx context.Context, s config.Shares, via http.RoundTripper) (Snapshot, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 	var challenge [32]byte
@@ -68,22 +73,27 @@ func Fetch(ctx context.Context, s config.Shares, via http.RoundTripper) ([]netip
 	nonce := hex.EncodeToString(challenge[:])
 	req, err := http.NewRequestWithContext(ctx, "GET", "http://"+s.Catalog.String()+Path, nil)
 	if err != nil {
-		return nil, err
+		return Snapshot{}, err
 	}
 	req.Header.Set("Foothold-Challenge", nonce)
+	req.Header.Set("Foothold-Directory", "1")
 	resp, err := via.RoundTrip(req)
 	if err != nil {
-		return nil, errors.New("catalog unavailable through WireGuard")
+		return Snapshot{}, errors.New("catalog unavailable through WireGuard")
 	}
 	defer resp.Body.Close()
 	var result reply
-	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 8192)).Decode(&result) != nil ||
+	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 16384)).Decode(&result) != nil ||
 		result.Snapshot.Nonce != nonce || len(s.VerificationKey) != ed25519.PublicKeySize ||
 		!ed25519.Verify(s.VerificationKey, data(result.Snapshot), result.Signature) {
-		return nil, errors.New("no fresh signed service list")
+		return Snapshot{}, errors.New("no fresh signed service list")
 	}
 	if err := s.Check(result.Snapshot.Services); err != nil {
-		return nil, err
+		return Snapshot{}, err
 	}
-	return result.Snapshot.Services, nil
+	labels := result.Snapshot.Listings
+	if labels.Validate(s.Catalog.Port()) != nil || len(labels.For(result.Snapshot.Services)) != len(labels) {
+		return Snapshot{}, errors.New("invalid directory entries")
+	}
+	return result.Snapshot, nil
 }

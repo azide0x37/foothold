@@ -51,6 +51,8 @@ Review the preview and repeat with `--apply`. The command prepares an unused cli
 
 Each kit gets a short name like `foothold-calm-fox.local`. The temporary Wi-Fi network is `Foothold-calm-fox`, and the same name appears on the card. A reboot, Wi-Fi reset or rewrite from the same kit preserves it. Alice’s `--name bob` stays on her side.
 
+The large QR and the printed password both join the Pi’s setup Wi-Fi. New kits use three lowercase groups such as `snowfern.moonkite.rainbell`. Include both dots and no spaces. Older cards use capital letters and digits 2 through 7, so a round letter is always O. Keep using the card paired with the image you flashed.
+
 Keep `bob/` private on Alice’s side. Print `bob/card.html` locally for Bob and safely eject the card. With the Pi off, Alice can test from an outside network using `./dist/foothold verify --kit bob`. This checks Jellyfin and, in live mode, the signed list of grants. Check effective firewall policy independently. See [trust boundaries](SECURITY.md).
 
 ### Share a single web app
@@ -86,6 +88,8 @@ The page refreshes while it’s visible. With live sharing it lists active grant
 Apple's nearby Share Password prompt is designed for Apple devices. Foothold supports Wi-Fi QR images and manual entry. If the captive window blocks image selection, open the setup address in Safari.
 
 ## Recovery
+
+If the phone cannot join the setup network, check the **setup password** on the matching card. Forget any saved network with that name before trying a replacement card. With the Pi off, the boot volume’s `foothold-status.txt` shows the last recorded setup stage on new images. It contains no Wi-Fi credentials. See the [Zero W compatibility note](docs/hardware.md#original-zero-w).
 
 - **Changed Wi-Fi** — With the Pi powered off, place an empty file named `foothold-reset` on the root of its FAT boot partition. Boot and use the original setup card. This clears saved Wi-Fi and keeps the peer. A normal network outage leaves setup closed.
 - **Missing TV server** — Use the link printed on the card, for example `http://foothold-calm-fox.local/`, from a phone on the same LAN. If [multicast DNS](https://www.raspberrypi.com/documentation/computers/remote-access.html) is unavailable, find the Pi's address in the router's DHCP list and use `http://<pi-ip>/`. The previous `:8096/tv` page also works. Reserve that IP if the TV saves it.

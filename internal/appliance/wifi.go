@@ -27,7 +27,7 @@ const (
 	saved      = stateDir + "/wifi.nmconnection"
 )
 
-func profile(w portal.WiFi, ap bool) ([]byte, error) {
+func profile(w portal.WiFi, ap bool, model string) ([]byte, error) {
 	if err := w.Validate(); err != nil {
 		return nil, err
 	}
@@ -43,8 +43,15 @@ func profile(w portal.WiFi, ap bool) ([]byte, error) {
 		fmt.Fprintf(&ssid, "%d;", b)
 	}
 	id, mode, auto, ipv4 := homeID, "infrastructure", true, "method=auto\nmay-fail=false"
+	security := ""
 	if ap {
 		id, mode, auto, ipv4 = setupID, "ap\nchannel=6", false, "method=manual\naddress1="+config.SetupIP+"/24\nnever-default=true"
+		// Trixie's AP can advertise an SSID but fail while installing its
+		// management key on the original Zero W (raspberrypi/linux#7247).
+		// Keep WPA2-CCMP. Never disable PMF for the recipient's Wi-Fi.
+		if strings.HasPrefix(model, "Raspberry Pi Zero W Rev ") {
+			security = "pmf=1\npairwise=ccmp;\ngroup=ccmp;\n"
+		}
 	}
 	return []byte(fmt.Sprintf(`[connection]
 id=%s
@@ -62,14 +69,14 @@ powersave=2
 [wifi-security]
 key-mgmt=wpa-psk
 proto=rsn;
-psk=%x
+%spsk=%x
 
 [ipv4]
 %s
 
 [ipv6]
 method=disabled
-`, id, Interface, auto, ssid.String(), mode, key, ipv4)), nil
+`, id, Interface, auto, ssid.String(), mode, security, key, ipv4)), nil
 }
 
 func run(ctx context.Context, bin string, args ...string) error {
@@ -104,6 +111,7 @@ func atomicFile(path string, data []byte) error {
 
 type manager struct {
 	profiles, saved, reset string
+	model, status          string
 	run                    func(context.Context, string, ...string) error
 	collect                func(context.Context, string, config.Setup, bool) (portal.WiFi, error)
 }
@@ -135,7 +143,23 @@ func (m manager) forget(ctx context.Context, id string) error {
 // Once paired, an outage alone must never re-open the portal. Physical access
 // to the card (a reset marker) or the local console is needed for new Wi-Fi.
 func WiFi(ctx context.Context, s config.Setup) error {
-	return (manager{profileDir, saved, "/boot/firmware/foothold-reset", run, setupnet.Collect}).connect(ctx, s)
+	model, _ := os.ReadFile("/proc/device-tree/model")
+	m := manager{profiles: profileDir, saved: saved, reset: "/boot/firmware/foothold-reset",
+		model: string(model), status: "/boot/firmware/foothold-status.txt", run: run, collect: setupnet.Collect}
+	return m.connect(ctx, s)
+}
+
+// Keep only the last setup stage on the removable FAT volume. Never write
+// nmcli output, network identifiers or credentials. Read-only boot is fine.
+func (m manager) stage(label string) {
+	if m.status == "" {
+		return
+	}
+	line := label + "\n"
+	if prev, err := os.ReadFile(m.status); err == nil && string(prev) == line {
+		return
+	}
+	_ = atomicFile(m.status, []byte(line))
 }
 
 func (m manager) connect(ctx context.Context, s config.Setup) error {
@@ -174,20 +198,27 @@ func (m manager) connect(ctx context.Context, s config.Setup) error {
 	if err := m.forget(ctx, homeID); err != nil {
 		return err
 	}
-	ap, err := profile(portal.WiFi{SSID: s.SSID(), Password: s.Password}, true)
+	ap, err := profile(portal.WiFi{SSID: s.SSID(), Password: s.Password}, true, m.model)
 	if err != nil {
 		return err
 	}
 	for retry := false; ctx.Err() == nil; retry = true {
 		if err := m.activate(ctx, setupID, ap); err != nil {
+			m.stage("Setup access point failed to start")
 			return err
+		}
+		if retry {
+			m.stage("Home Wi-Fi join failed. Setup access point restarted")
+		} else {
+			m.stage("Setup access point started")
 		}
 		w, err := m.collect(ctx, Interface, s, retry)
 		cleanup := m.forget(ctx, setupID)
 		if err != nil || cleanup != nil {
+			m.stage("Setup portal or access point cleanup failed")
 			return errors.Join(err, cleanup)
 		}
-		home, err := profile(w, false)
+		home, err := profile(w, false, m.model)
 		if err != nil {
 			return err
 		}
@@ -197,7 +228,12 @@ func (m manager) connect(ctx context.Context, s config.Setup) error {
 			}
 			continue
 		}
-		return atomicFile(m.saved, home)
+		if err := atomicFile(m.saved, home); err != nil {
+			m.stage("Could not save home Wi-Fi")
+			return err
+		}
+		m.stage("Home Wi-Fi joined and saved")
+		return nil
 	}
 	return ctx.Err()
 }

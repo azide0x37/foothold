@@ -44,7 +44,8 @@ func card(s config.Setup) ([]byte, error) {
 	err = tpl.Execute(&out, struct {
 		config.Setup
 		Image, Status template.URL
-	}{s, template.URL("data:image/png;base64," + base64.StdEncoding.EncodeToString(png)), template.URL("data:image/png;base64," + base64.StdEncoding.EncodeToString(status))})
+		WordPassword  bool
+	}{s, template.URL("data:image/png;base64," + base64.StdEncoding.EncodeToString(png)), template.URL("data:image/png;base64," + base64.StdEncoding.EncodeToString(status)), strings.Contains(s.Password, ".")})
 	return out.Bytes(), err
 }
 

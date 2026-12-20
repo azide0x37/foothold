@@ -4,31 +4,38 @@
 <style>
 *{box-sizing:border-box}
 body{font:1rem/1.5 system-ui,sans-serif;color:#133a35;background:#f7f8f2;margin:0}
-main{max-width:29rem;margin:auto;padding:2rem}
+main{max-width:33rem;margin:auto;padding:clamp(1rem,5vw,2rem)}
 header,footer{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bdcbc3;padding-bottom:1rem}
 header b{font-size:1.5rem;letter-spacing:-.05em}
-code{font:1rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
-img{width:min(100%,14rem);display:block;margin:auto}
+code{font:1rem/1.5 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:slashed-zero;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+img{width:min(100%,14rem);display:block;margin:auto;image-rendering:pixelated}
 h1{line-height:1.1;letter-spacing:-.045em;font-size:2.25rem;margin-bottom:0}
 p{margin:.65rem 0 1rem}
-dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem;padding:1rem 0;border-block:1px solid #bdcbc3}
-dd{margin:0;text-align:right}
+dl{padding:1rem 0;border-block:1px solid #bdcbc3}
+dt{color:#39605a;font-weight:600;font-size:.88rem}
+dd{margin:0;min-width:0}
+dd+dt{margin-top:.65rem}
+dd code{font-size:1.125rem;font-weight:600}
+.password{display:block;font-size:clamp(1rem,4vw,1.4rem);line-height:1.4;letter-spacing:.025em}
+small{display:block;margin-top:.3rem;color:#39605a}
+a{color:inherit;font-weight:650;text-underline-offset:.15em}
 footer{font-size:.85rem;border:0}
 .tv{display:flex;align-items:center;gap:.8rem;margin:1rem 0}
 .tv img{width:7.5rem;margin:0}
 .tv code{font-size:.92rem}
-@media(max-width:380px){.tv{flex-wrap:wrap}dd{font-size:.9rem;width:100%}}
-@media print{body{background:white;font-size:10pt}main{padding:0;max-width:34rem}img{max-width:10rem}h1{font-size:21pt}.tv img{width:6.5rem}p,dl,.tv{margin:.5rem 0}dl{padding:.6rem 0}}
+@media(max-width:380px){.tv{flex-wrap:wrap}}
+@media print{body{background:white;font-size:10pt}main{padding:0;max-width:34rem}img{max-width:9.5rem}h1{font-size:21pt}.tv img{width:6.5rem}p,dl,.tv{margin:.5rem 0}dl{padding:.6rem 0}.password{font-size:14pt}dd+dt{margin-top:.25rem}}
 
 </style>
 <main>
 <header><b>Foothold</b> <code>{{.ID}}</code></header>
 <h1>{{if .WebApp}}Open {{.WebApp}} at home.{{else}}Get Jellyfin on your TV.{{end}}</h1>
-<p><b>1. Power up the Pi.</b> After a few minutes, scan this code with your phone to join its setup network. Stay connected even if it says there’s no internet.</p>
+<p><b>1. Power up the Pi.</b> After a few minutes, scan this code or join the network below in Wi-Fi settings. Stay connected if your phone says there’s no internet.</p>
 <img src="{{.Image}}" alt="Wi-Fi code for {{.SSID}}">
 <dl><dt>Setup Wi-Fi</dt><dd><code>{{.SSID}}</code></dd>
-<dt>Password</dt><dd><code>{{.Password}}</code></dd></dl>
-<p>If setup doesn’t open, visit <b>http://10.77.0.1</b>. With the owner’s permission, connect the Pi to {{if .WebApp}}your{{else}}the TV’s{{end}} 2.4 GHz Wi-Fi. You can use a Wi-Fi QR image or type the password.</p>
+<dt>Setup password</dt><dd><code class="password">{{.Password}}</code>
+<small>{{if .WordPassword}}Use lowercase letters and both dots. No spaces.{{else}}Use capital letters and digits 2 through 7. O is always a letter.{{end}}</small></dd></dl>
+<p>If setup doesn’t open, visit <a href="http://10.77.0.1/">http://10.77.0.1</a>. With the owner’s permission, connect the Pi to {{if .WebApp}}your{{else}}the TV’s{{end}} 2.4 GHz Wi-Fi. You can use a Wi-Fi QR image or type the password.</p>
 <p><b>2. Return your phone to Wi-Fi.</b> {{if .WebApp}}Wait a minute, then scan the smaller code and choose {{.WebApp}}. Sign in with your own account.{{else}}Open Jellyfin on the TV, select the server and sign in.{{end}}</p>
 <div class="tv"><img src="{{.Status}}" alt="Shared services link"><div><b>Shared services</b><br>{{if not .WebApp}}Scan for apps and TV setup.<br>{{end}}<code>{{.HomeURL}}</code></div></div>
 {{if .Services}}<p>{{.Services}}</p>{{end}}

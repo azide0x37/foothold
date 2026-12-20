@@ -24,4 +24,10 @@ Record Pi model, image date and architecture, power supply, UniFi Network and ga
 
 Repeat on a Zero W with 32-bit Lite and a Zero 2 W with the chosen 32-bit or 64-bit Lite image. A single radio receives and retransmits each stream. Budget for Wi-Fi airtime, VPN CPU cost and the server home's upload speed. No bitrate or resolution is guaranteed.
 
+## Original Zero W
+
+On the original Zero W, 32-bit Trixie can [fail to start a secured hotspot](https://github.com/raspberrypi/linux/issues/7247) when the radio tries to install a protected management frame key. For this model alone, the temporary AP uses WPA2 Personal with CCMP and sets NetworkManager’s [PMF setting](https://networkmanager.dev/docs/api/latest/nm-settings-nmcli.html) to disabled. The home profile retains the system default. Verify both manual entry and the printed QR on a real phone. Seeing the SSID alone does not confirm that a phone can associate.
+
+After powering down, check `foothold-status.txt` on the boot volume if needed. It records only the last setup stage, such as AP startup or a failed home Wi-Fi join. A saved home profile does not prove that the WireGuard peer is connected. Confirm the local page and an application response separately.
+
 For a lab image with an explicitly configured local operator, inspect `cloud-init status --long`, `systemctl status foothold-wifi foothold` and `journalctl -b -u foothold-wifi -u foothold`. The stock kit has no enabled remote login. Keep diagnostic logs private.

@@ -29,6 +29,7 @@ try {
   const setup = JSON.parse(readFileSync(join(out, "bootfs/setup.json")));
   const peer = JSON.parse(readFileSync(join(out, "bootfs/tunnel.json")));
   assert.match(setup.ID, /^[a-z]{2,4}-[a-z]{2,4}$/);
+  assert.match(setup.Password, /^[a-z]{8}\.[a-z]{8}\.[a-z]{8}$/);
   const host = "foothold-" + setup.ID;
   const homeURL = "http://" + host + ".local/";
   assert(readFileSync(join(out, "bootfs/user-data"), "utf8").includes("hostname: '" + host + "'"));
@@ -45,6 +46,17 @@ try {
   phone.on("pageerror", e => errors.push(e));
   phone.on("request", r => requests.push(r));
   await phone.goto(pathToFileURL(join(out,"card.html")).href);
+  assert.equal(await phone.locator(".password").textContent(), setup.Password);
+  assert.equal(await phone.locator('a[href="http://10.77.0.1/"]').count(), 1);
+  for (const width of [320, 768, 1440, 390]) {
+    await phone.setViewportSize({width, height: 844});
+    assert(await phone.evaluate(() => document.body.scrollWidth <= innerWidth));
+    if (width === 320) {
+      await phone.evaluate(() => document.documentElement.style.fontSize = "125%");
+      assert(await phone.evaluate(() => document.body.scrollWidth <= innerWidth));
+      await phone.evaluate(() => document.documentElement.style.fontSize = "");
+    }
+  }
   const image = await phone.locator("img").first().screenshot();
   const homeQR = await phone.locator(".tv img").screenshot();
   await phone.goto(url);

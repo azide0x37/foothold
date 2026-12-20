@@ -56,3 +56,16 @@ func TestWebOnlyCard(t *testing.T) {
 		t.Fatal("wrong web-only setup card")
 	}
 }
+
+func TestPasswordHints(t *testing.T) {
+	for pass, hint := range map[string]string{
+		"ABCDEFGHIJKLMNOP":           "O is always a letter",
+		"snowfern.moonkite.rainbell": "lowercase letters and both dots",
+	} {
+		s := config.Setup{ID: "calm-fox", Password: pass, Country: "US"}
+		html, err := card(s)
+		if err != nil || !bytes.Contains(html, []byte(hint)) || !bytes.Contains(html, []byte(">"+pass+"</code>")) {
+			t.Fatal("missing password or hint on setup card")
+		}
+	}
+}

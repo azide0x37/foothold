@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"net/netip"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -65,6 +66,42 @@ func TestSetup(t *testing.T) {
 	}
 	if _, err := NewSetup("US\nx"); err == nil {
 		t.Fatal("accepted invalid country")
+	}
+}
+
+func TestSetupWords(t *testing.T) {
+	word := regexp.MustCompile("^[a-z]{4}$")
+	dict := make(map[string]bool)
+	for _, w := range strings.Fields(setupWords) {
+		if !word.MatchString(w) || dict[w] {
+			t.Fatalf("bad or duplicated setup word %q", w)
+		}
+		dict[w] = true
+	}
+	if len(dict) != 1024 {
+		t.Fatalf("expected 1024 words, got %d", len(dict))
+	}
+	for range 64 {
+		s, err := NewSetup("US")
+		parts := strings.Split(s.Password, ".")
+		if err != nil || len(parts) != 3 {
+			t.Fatal("expected three dot-separated groups")
+		}
+		for _, pair := range parts {
+			if len(pair) != 8 || !dict[pair[:4]] || !dict[pair[4:]] {
+				t.Fatal("unexpected setup password format")
+			}
+		}
+	}
+	s := Setup{ID: "calm-fox", Country: "US", Password: "ABCDEFGHIJKLMNOP"}
+	if s.Validate() != nil {
+		t.Fatal("legacy card rejected")
+	}
+	for _, bad := range []string{"", "snowfern", "snowfern.moonkite", "snowfern.moonkite.rainbel0", "snowfern;moonkite.rainbell", "snowfern.moonkite.rainbell\n"} {
+		s.Password = bad
+		if s.Validate() == nil {
+			t.Fatal("accepted invalid setup password")
+		}
 	}
 }
 

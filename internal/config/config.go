@@ -4,11 +4,12 @@ package config
 import (
 	"bufio"
 	"crypto/rand"
-	"encoding/base32"
+	_ "embed"
 	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"net"
 	"net/netip"
 	"regexp"
@@ -33,14 +34,39 @@ func (s Setup) LocalName() string { return s.Host() + ".local" }
 func (s Setup) HomeURL() string   { return "http://" + s.LocalName() + "/" }
 
 func NewSetup(country string) (Setup, error) {
+	password, err := setupPassword()
+	if err != nil {
+		return Setup{}, err
+	}
 	s := Setup{
 		ID:       friendlyID(),
-		Password: base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(random(10)),
+		Password: password,
 		Country:  strings.ToUpper(country),
 	}
 	return s, s.Validate()
 }
-func random(n int) []byte { b := make([]byte, n); rand.Read(b); return b }
+
+// The public device name is never part of the password. Three pairs of
+// four-letter words give six independent draws and unambiguous boundaries.
+//
+//go:embed words.txt
+var setupWords string
+
+func setupPassword() (string, error) {
+	words := strings.Fields(setupWords)
+	limit := big.NewInt(int64(len(words)))
+	var parts [3]string
+	for i := range parts {
+		for range 2 {
+			index, err := rand.Int(rand.Reader, limit)
+			if err != nil {
+				return "", err
+			}
+			parts[i] += words[index.Int64()]
+		}
+	}
+	return strings.Join(parts[:], "."), nil
+}
 
 // Public domain ISO 3166 alpha-2 list from tzdata iso3166.tab. raspi-config checks the same list.
 const countries = " " +
@@ -60,11 +86,14 @@ const countries = " " +
 // unchanged even after a Wi-Fi reset or a daemon upgrade.
 var setupID = regexp.MustCompile("^(?:[0-9A-F]{6}|[a-z]{2,4}-[a-z]{2,4})$")
 
+// Continue to accept old setup cards. Keep the alphabet safe for literal Wi-Fi QR fields.
+var passwordFormat = regexp.MustCompile(`^(?:[A-Z2-7]{16}|[a-z]{8}(?:\.[a-z]{8}){2})$`)
+
 func (s Setup) Validate() error {
 	if len(s.Country) != 2 || !strings.Contains(countries, " "+s.Country+" ") {
 		return errors.New("specify the two-letter Wi-Fi country of the viewing home")
 	}
-	if !setupID.MatchString(s.ID) || !regexp.MustCompile("^[A-Z2-7]{16}$").MatchString(s.Password) {
+	if !setupID.MatchString(s.ID) || !passwordFormat.MatchString(s.Password) {
 		return errors.New("invalid setup credentials")
 	}
 	return nil

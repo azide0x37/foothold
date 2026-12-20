@@ -17,6 +17,7 @@ import (
 func TestSetupRetryRebootOutageAndReset(t *testing.T) {
 	dir := t.TempDir()
 	m := manager{profiles: filepath.Join(dir, "run"), saved: filepath.Join(dir, "state", "wifi"), reset: filepath.Join(dir, "reset")}
+	m.status = filepath.Join(dir, "foothold-status.txt")
 	s, _ := config.NewSetup("US")
 	attempts, prompts := 0, 0
 	m.run = func(_ context.Context, bin string, args ...string) error {
@@ -40,6 +41,10 @@ func TestSetupRetryRebootOutageAndReset(t *testing.T) {
 		if prompts > 3 || iface != "wlan0" || setup.ID != s.ID || retry != (prompts == 2) {
 			t.Fatal("unexpected setup prompt")
 		}
+		status, err := os.ReadFile(m.status)
+		if err != nil || strings.Contains(string(status), "join failed") != retry || strings.Contains(string(status), s.Password) {
+			t.Fatal("incorrect boot volume status")
+		}
 		if _, err := os.Stat(m.saved); !os.IsNotExist(err) {
 			t.Fatal("failed credentials persisted")
 		}
@@ -47,6 +52,9 @@ func TestSetupRetryRebootOutageAndReset(t *testing.T) {
 	}
 	if err := m.connect(t.Context(), s); err != nil || attempts != 2 || prompts != 2 {
 		t.Fatalf("first boot: %v", err)
+	}
+	if status, err := os.ReadFile(m.status); err != nil || string(status) != "Home Wi-Fi joined and saved\n" {
+		t.Fatal("missing setup completion status")
 	}
 	if err := m.connect(t.Context(), s); err != nil || attempts != 3 || prompts != 2 {
 		t.Fatalf("reboot: %v", err)
@@ -71,7 +79,7 @@ func TestNetworkManagerOffline(t *testing.T) {
 		t.Skip("nmcli not installed")
 	}
 	for _, ap := range []bool{true, false} {
-		p, err := profile(portal.WiFi{SSID: "Test; Home", Password: "test-fixture"}, ap)
+		p, err := profile(portal.WiFi{SSID: "Test; Home", Password: "test-fixture"}, ap, "Raspberry Pi Zero W Rev 1.1")
 		if err != nil {
 			t.Fatal(err)
 		}

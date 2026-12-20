@@ -66,6 +66,7 @@
 <button type="button" id="toggle" aria-controls="password" hidden>Show</button>
 </div>
 <p class="note">Only connect with the Wi-Fi owner’s permission. The Pi saves a Wi-Fi key locally and makes Jellyfin available on this network.</p>
+{{if .Services}}<p class="note">{{.Services}}</p><label class="approval"><input type="checkbox" name="accept_services" required value="yes"> I agree to share these services on my network.</label>{{end}}
 <button class="join" type="submit">Connect Foothold <span aria-hidden="true">→</span></button>
 </form>
 {{end}}

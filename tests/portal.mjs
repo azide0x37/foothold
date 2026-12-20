@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url";
 const tmp = mkdtempSync(join(tmpdir(), "foothold-ui-"));
 const cli = resolve("dist/foothold");
 const server = spawn(cli, ["preview", "--port", "0"]);
-let browser;
+let browser, extended;
 try {
   const [text] = await once(server.stdout, "data");
   const url = text.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
@@ -99,8 +99,27 @@ try {
   await basic.locator("#password").fill("12345678");
   await basic.locator(".join").click();
   await basic.getByText("Switch back to Wi-Fi.").waitFor();
-  console.log("Passed the boot kit, setup QR, manual entry, offline requests, handoff and responsive checks.");
+  extended = spawn(cli, ["preview", "--port", "0", "--services"]);
+  const [withShares] = await once(extended.stdout, "data");
+  const secondURL = withShares.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
+  const viewer = await browser.newPage({viewport:{width:375,height:812},hasTouch:true,isMobile:true});
+  viewer.setDefaultTimeout(5000);
+  await viewer.goto(secondURL);
+  await viewer.getByText(/1883, 2283/).waitFor();
+  await viewer.screenshot({path:"dist/sharing.png",fullPage:true});
+  await viewer.locator("#ssid").fill("Sample Wi-Fi");
+  await viewer.locator("#password").fill("12345678");
+  await viewer.locator(".join").click();
+  const consent = viewer.getByRole("checkbox");
+  assert(!await consent.isChecked());
+  assert.equal(viewer.url(),secondURL);
+  assert(await viewer.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await consent.check();
+  await viewer.locator(".join").click();
+  await viewer.getByText("Switch back to Wi-Fi.").waitFor();
+  console.log("Passed boot kit, setup QR, manual entry, service consent, offline requests, handoff and responsive checks.");
 } finally {
+  extended?.kill();
   server.kill();
   if(browser)await browser.close();
   rmSync(tmp,{recursive:true,force:true});

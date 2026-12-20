@@ -52,3 +52,24 @@ func TestSetupFlow(t *testing.T) {
 		t.Fatal("credentials changed")
 	}
 }
+
+func TestAdditionalServicesRequireAgreement(t *testing.T) {
+	joined := make(chan WiFi, 1)
+	h := New(Options{Host: "10.77.0.1", ID: "AA11BB", Services: "TCP 1883, 2283", Joined: joined})
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "http://10.77.0.1/", nil))
+	token := regexp.MustCompile(`name="token" value="([a-f0-9]+)"`).FindStringSubmatch(w.Body.String())
+	if len(token) != 2 || !strings.Contains(w.Body.String(), "TCP 1883, 2283") {
+		t.Fatal("missing notice")
+	}
+	for _, v := range []string{"", "no", "yes"} {
+		form := url.Values{"ssid": {"sample"}, "password": {"12345678"}, "token": {token[1]}, "accept_services": {v}}
+		req := httptest.NewRequest("POST", "http://10.77.0.1/join", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		res := httptest.NewRecorder()
+		h.ServeHTTP(res, req)
+		if v != "yes" && (res.Code != 400 || len(joined) != 0) || v == "yes" && (res.Code != 200 || len(joined) != 1) {
+			t.Fatal("wrong consent behavior", v, res.Code)
+		}
+	}
+}

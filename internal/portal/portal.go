@@ -33,9 +33,9 @@ func (c WiFi) Validate() error {
 }
 
 type Options struct {
-	Host, ID    string
-	Demo, Retry bool
-	Joined      chan<- WiFi
+	Host, ID, Services string
+	Demo, Retry        bool
+	Joined             chan<- WiFi
 }
 
 func New(o Options) http.Handler {
@@ -53,10 +53,10 @@ func New(o Options) http.Handler {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.WriteHeader(status)
 			_ = page.Execute(w, struct {
-				ID, Token, Message, URL string
-				Demo, Joining           bool
+				ID, Token, Message, URL, Services string
+				Demo, Joining                     bool
 			}{
-				o.ID, token, msg, "foothold-" + strings.ToLower(o.ID) + ".local:8096", o.Demo, joining,
+				o.ID, token, msg, "foothold-" + strings.ToLower(o.ID) + ".local:8096", o.Services, o.Demo, joining,
 			})
 		}
 		if r.Host != o.Host && r.Host != o.Host+":80" {
@@ -109,6 +109,10 @@ func New(o Options) http.Handler {
 		wifi := WiFi{r.PostForm.Get("ssid"), r.PostForm.Get("password")}
 		if err := wifi.Validate(); err != nil {
 			render(400, err.Error(), false)
+			return
+		}
+		if o.Services != "" && r.PostForm.Get("accept_services") != "yes" {
+			render(400, "Review the shared services before connecting.", false)
 			return
 		}
 		if o.Demo {

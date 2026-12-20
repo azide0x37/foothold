@@ -111,7 +111,7 @@ func clientAllowed(addr string, lan netip.Prefix) bool {
 	return err == nil && lan.Contains(src.Addr()) && src.Addr().IsPrivate() && src.Addr() != lan.Addr()
 }
 
-func handler(lan netip.Prefix, host string, ready *atomic.Pointer[Identity], proxy http.Handler) http.Handler {
+func handler(lan netip.Prefix, host string, ready *atomic.Pointer[Identity], proxy http.Handler, listeners *atomic.Pointer[serviceStatus]) http.Handler {
 	ip := lan.Addr().String()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.ToLower(strings.TrimSuffix(r.Host, ":8096"))
@@ -124,7 +124,7 @@ func handler(lan netip.Prefix, host string, ready *atomic.Pointer[Identity], pro
 			return
 		}
 		if r.Method == http.MethodGet && r.URL.Path == "/tv" {
-			status(w, ip, ready.Load() != nil)
+			status(w, ip, ready.Load() != nil, listeners.Load())
 			return
 		}
 		if ready.Load() == nil {
@@ -208,8 +208,12 @@ func (t *Tunnel) Serve(ctx context.Context, iface, host string) error {
 		return err
 	}
 	defer udp.Close()
+	services, stop := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go t.services(services, lan, done)
+	defer func() { stop(); <-done }()
 	var ready atomic.Pointer[Identity]
-	srv := &http.Server{Handler: handler(lan, host, &ready, t.proxy(lan)), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10, ErrorLog: log.New(io.Discard, "", 0)}
+	srv := &http.Server{Handler: handler(lan, host, &ready, t.proxy(lan), &t.listeners), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10, ErrorLog: log.New(io.Discard, "", 0)}
 	defer srv.Close()
 	failures := make(chan error, 2)
 	go func() { failures <- srv.Serve(tcp) }()
@@ -227,7 +231,7 @@ func (t *Tunnel) Serve(ctx context.Context, iface, host string) error {
 		} else {
 			ready.Store(nil)
 			misses++
-			if misses >= 4 {
+			if misses >= 4 && len(t.shares.Fixed) == 0 && !t.shares.Dynamic() {
 				return err
 			}
 		}

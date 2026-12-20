@@ -25,6 +25,7 @@ const (
 
 type Setup struct {
 	ID, Password, Country string
+	Services              string `json:",omitempty"`
 }
 
 func (s Setup) SSID() string { return "Foothold-" + s.ID }
@@ -65,11 +66,15 @@ type Tunnel struct {
 	Address, Media                      netip.Addr
 	Endpoint                            string
 	PrivateKey, PublicKey, PresharedKey string
+	Shares                              Shares `json:",omitzero"`
 }
 
 func (t Tunnel) Validate() error {
 	if !t.Address.Is4() || !t.Address.IsGlobalUnicast() || !t.Media.Is4() || !t.Media.IsPrivate() || t.Address == t.Media {
 		return errors.New("need a unicast IPv4 tunnel address and a different private Jellyfin IPv4 address")
+	}
+	if err := t.Shares.Validate(t.Address); err != nil {
+		return err
 	}
 	host, port, err := net.SplitHostPort(t.Endpoint)
 	n, e := strconv.ParseUint(port, 10, 16)

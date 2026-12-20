@@ -12,3 +12,8 @@ node_modules/
 **/card.html
 **/bootfs/
 .DS_Store
+
+**/owner.json
+**/original-user-data
+**/*.img
+**/.owner-*

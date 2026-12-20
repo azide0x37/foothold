@@ -29,7 +29,7 @@ import (
 
 // This fixture runs both peers on loopback UDP. The "remote" TCP server lives
 // only inside the second network stack. Nothing touches an OS route or a LAN.
-func loopbackPeer(t *testing.T, media http.Handler) *Tunnel {
+func loopbackPeer(t *testing.T, media http.Handler, setup ...func(*config.Tunnel, *netstack.Net)) *Tunnel {
 	t.Helper()
 	key := func() *ecdh.PrivateKey {
 		k, err := ecdh.X25519().GenerateKey(rand.Reader)
@@ -74,6 +74,12 @@ func loopbackPeer(t *testing.T, media http.Handler) *Tunnel {
 	srv := &http.Server{Handler: media}
 	go srv.Serve(listener)
 	t.Cleanup(func() { srv.Close() })
+	for _, setupExtra := range setup {
+		setupExtra(&tcfg, stack)
+	}
+	if err := tcfg.Validate(); err != nil {
+		t.Fatal(err)
+	}
 	wg, err := openAt(tcfg, "127.0.0.1:"+port[1])
 	if err != nil {
 		t.Fatal(err)
@@ -121,7 +127,7 @@ func TestMediaThroughRealWireGuard(t *testing.T) {
 	var ready atomic.Pointer[Identity]
 	ready.Store(&id)
 	lan := netip.MustParsePrefix("192.168.1.77/24") // same subnet at both homes
-	h := handler(lan, "foothold-demo", &ready, wg.proxy(lan))
+	h := handler(lan, "foothold-demo", &ready, wg.proxy(lan), &wg.listeners)
 	// Replace the loopback metadata with the simulated Roku's LAN identity.
 	front := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.RemoteAddr = "192.168.1.10:1234"
@@ -200,7 +206,7 @@ func TestRejectNonJellyfinAndRedirect(t *testing.T) {
 func TestLANAndDiscovery(t *testing.T) {
 	var ready atomic.Pointer[Identity]
 	lan := netip.MustParsePrefix("192.168.5.33/24")
-	h := handler(lan, "foothold-demo", &ready, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }))
+	h := handler(lan, "foothold-demo", &ready, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }), new(atomic.Pointer[serviceStatus]))
 	call := func(method, host, src string, abs bool) int {
 		r := httptest.NewRequest(method, "/", nil)
 		r.Host = host
@@ -226,5 +232,23 @@ func TestLANAndDiscovery(t *testing.T) {
 	reply := discovery("who is JellyfinServer?", ready.Load(), lan.Addr())
 	if json.Unmarshal(reply, &got) != nil || got["Address"] != "http://192.168.5.33:8096" || got["Id"] != "fixture" || got["Name"] != "Home" || discovery("other", ready.Load(), lan.Addr()) != nil {
 		t.Fatal("unexpected discovery response")
+	}
+}
+
+func TestServiceAddresses(t *testing.T) {
+	for _, tt := range []struct {
+		state      *serviceStatus
+		show, hide string
+	}{
+		{nil, "Jellyfin is ready", "Shared services"},
+		{&serviceStatus{Ports: []uint16{1883, 2283}}, "192.168.0.2:2283", "Shared services"},
+		{&serviceStatus{Dynamic: true, Ports: []uint16{1883}}, "192.168.0.2:1883", "Prepared ports"},
+		{&serviceStatus{Dynamic: true, Paused: true}, "paused", "1883"},
+	} {
+		w := httptest.NewRecorder()
+		status(w, "192.168.0.2", true, tt.state)
+		if b := w.Body.String(); !strings.Contains(b, tt.show) || strings.Contains(b, tt.hide) {
+			t.Fatalf("unexpected viewer status for %+v", tt.state)
+		}
 	}
 }

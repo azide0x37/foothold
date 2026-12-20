@@ -105,7 +105,7 @@ func atomicFile(path string, data []byte) error {
 type manager struct {
 	profiles, saved, reset string
 	run                    func(context.Context, string, ...string) error
-	collect                func(context.Context, string, string, bool) (portal.WiFi, error)
+	collect                func(context.Context, string, config.Setup, bool) (portal.WiFi, error)
 }
 
 func (m manager) activate(ctx context.Context, id string, data []byte) error {
@@ -182,7 +182,7 @@ func (m manager) connect(ctx context.Context, s config.Setup) error {
 		if err := m.activate(ctx, setupID, ap); err != nil {
 			return err
 		}
-		w, err := m.collect(ctx, Interface, s.ID, retry)
+		w, err := m.collect(ctx, Interface, s, retry)
 		cleanup := m.forget(ctx, setupID)
 		if err != nil || cleanup != nil {
 			return errors.Join(err, cleanup)

@@ -1,13 +1,15 @@
-// Command foothold prepares a Raspberry Pi as a Jellyfin-only WireGuard relay.
+// Command foothold prepares a WireGuard appliance for explicitly shared services.
 package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"time"
@@ -16,19 +18,25 @@ import (
 	"github.com/azide0x37/foothold/internal/kit"
 	"github.com/azide0x37/foothold/internal/portal"
 	"github.com/azide0x37/foothold/internal/relay"
-	"github.com/azide0x37/foothold/internal/unifi"
 )
 
-const usage = `Foothold · one Jellyfin library, another household's TV
+const usage = `Foothold · private services between households
+
+  foothold provision --name bob --jellyfin 192.168.20.10 --country US --boot /Volumes/bootfs --reserve 1883,2283 [--apply]
+  foothold grant   --owner bob/owner.json --ports 1883,2283 [--apply]
+  foothold revoke  --owner bob/owner.json --ports 1883 [--apply]
+  foothold catalog --owner bob/owner.json
+  foothold write   --kit bob --boot /Volumes/bootfs [--apply]
 
   foothold unifi   --console https://gateway.example.org [--ca local.pem]
+  foothold verify  --kit bob
   foothold verify  --peer client.conf --jellyfin 192.168.20.10
   foothold prepare --peer client.conf --jellyfin 192.168.20.10 --country US [--arch armv6|arm64] [--out kit]
-  foothold preview [--port 8787]
+  foothold preview [--port 8787] [--services]
 
-Use a local UNIFI_API_KEY for the optional, read-only console check.
-Create a dedicated, firewall-restricted peer in UniFi Network and export it.
-The client file is sufficient for offline provisioning. Never share it.
+Set UNIFI_CONSOLE and either UNIFI_API_KEY or UNIFI_API_KEY_FILE. Use UNIFI_CA for a private CA.
+Provision, grant, revoke and write are previews unless you specify --apply.
+Use prepare for offline imports. Keep owner files, images and kits private.
 `
 
 func main() {
@@ -42,6 +50,10 @@ func run(args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
 		fmt.Print(usage)
 		return nil
+	}
+	switch args[0] {
+	case "provision", "grant", "revoke", "write", "catalog":
+		return managed(args)
 	}
 	f := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	parse := func() error {
@@ -57,23 +69,17 @@ func run(args []string) error {
 	defer cancel()
 	switch args[0] {
 	case "unifi":
-		console := f.String("console", "", "HTTPS origin of your local UniFi OS console")
+		console := f.String("console", os.Getenv("UNIFI_CONSOLE"), "HTTPS origin of your local UniFi OS console")
 		ca := f.String("ca", "", "PEM trust root for this console")
 		if err := parse(); err != nil {
 			return err
 		}
-		var pem []byte
-		if *ca != "" {
-			b, err := os.ReadFile(*ca)
-			if err != nil {
-				return err
-			}
-			if len(b) == 0 {
-				return errors.New("empty CA file")
-			}
-			pem = b
+		client, err := consoleClient(*console, *ca)
+		if err != nil {
+			return err
 		}
-		sites, err := unifi.Inspect(ctx, *console, os.Getenv("UNIFI_API_KEY"), pem)
+		defer client.Close()
+		sites, err := client.Inventory(ctx)
 		if err != nil {
 			return err
 		}
@@ -89,10 +95,11 @@ func run(args []string) error {
 				fmt.Printf("  %q  %q  enabled=%t\n", v.Type, v.Name, v.Enabled)
 			}
 		}
-		fmt.Println("In UniFi Network, add a dedicated WireGuard client and download its profile. Restrict the peer to Jellyfin TCP 8096.")
+		fmt.Println("Use foothold provision to create a scoped peer, or prepare to import a profile offline.")
 		return nil
 	case "preview":
 		port := f.Int("port", 8787, "loopback port")
+		extra := f.Bool("services", false, "show the optional service sharing notice")
 		if err := parse(); err != nil {
 			return err
 		}
@@ -103,12 +110,23 @@ func run(args []string) error {
 		defer l.Close()
 		host := l.Addr().String()
 		fmt.Printf("Setup preview at http://%s/ (sample details only, no network changes)\n", host)
-		srv := &http.Server{Handler: portal.New(portal.Options{Host: host, ID: "7F2A19", Demo: true}), ReadHeaderTimeout: 5 * time.Second}
+		notice := ""
+		if *extra {
+			targets, err := config.Targets("1883,2283", netip.MustParseAddr("192.168.20.10"))
+			if err != nil {
+				return err
+			}
+			notice = config.Shares{Fixed: targets}.Notice()
+		}
+		srv := &http.Server{Handler: portal.New(portal.Options{Host: host, ID: "7F2A19", Demo: true, Services: notice}), ReadHeaderTimeout: 5 * time.Second}
 		return srv.Serve(l)
 	case "verify", "prepare":
 		peer := f.String("peer", "", "dedicated UniFi WireGuard client profile")
 		media := f.String("jellyfin", "", "private IPv4 of the Jellyfin server on TCP 8096")
-		var country, arch, out string
+		var country, arch, out, prepared string
+		if args[0] == "verify" {
+			f.StringVar(&prepared, "kit", "", "test a prepared kit with the Pi powered off")
+		}
 		if args[0] == "prepare" {
 			f.StringVar(&country, "country", "", "two-letter country code at the viewing home")
 			f.StringVar(&arch, "arch", "armv6", "armv6 for 32-bit Pi OS or arm64 for 64-bit Pi OS")
@@ -117,17 +135,31 @@ func run(args []string) error {
 		if err := parse(); err != nil {
 			return err
 		}
-		if *peer == "" || *media == "" {
-			return errors.New("--peer and --jellyfin are required")
-		}
-		file, err := os.Open(*peer)
-		if err != nil {
-			return err
-		}
-		defer file.Close()
-		t, err := config.Parse(file, *media)
-		if err != nil {
-			return err
+		var t config.Tunnel
+		if prepared != "" {
+			if *peer != "" || *media != "" {
+				return errors.New("--kit already contains the peer and media address")
+			}
+			if err := kit.CheckReady(prepared); err != nil {
+				return err
+			}
+			data, err := os.ReadFile(filepath.Join(prepared, "bootfs", "tunnel.json"))
+			if err != nil || json.Unmarshal(data, &t) != nil {
+				return errors.New("cannot read kit tunnel")
+			}
+		} else {
+			if *peer == "" || *media == "" {
+				return errors.New("--peer and --jellyfin are required")
+			}
+			file, err := os.Open(*peer)
+			if err != nil {
+				return err
+			}
+			defer file.Close()
+			t, err = config.Parse(file, *media)
+			if err != nil {
+				return err
+			}
 		}
 		if args[0] == "verify" {
 			wg, err := relay.Open(ctx, t)
@@ -140,6 +172,13 @@ func run(args []string) error {
 				return err
 			}
 			fmt.Printf("Reached Jellyfin %q via WireGuard at %s:8096.\n", id.Name, t.Media)
+			if t.Shares.Dynamic() {
+				list, err := wg.Grants(ctx)
+				if err != nil {
+					return err
+				}
+				fmt.Printf("Verified signed service list with %d extra TCP grants.\n", len(list))
+			}
 			return nil
 		}
 		if arch != "armv6" && arch != "arm64" {

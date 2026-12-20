@@ -6,13 +6,16 @@ Record Pi model, image date and architecture, power supply, UniFi Network and ga
 
 | Check | Expected observation |
 | --- | --- |
-| Outside-network check | With the Pi off, `foothold verify` reaches the expected server. The dedicated peer may reach only that service under the gateway policies. Check the effective policy and logs. |
+| Console and disk | Compare the preview to a dedicated test site. Check both directions on every zone pair. Confirm unrelated rules retain their order. Record card reader identity, safe ejection and the outcome of Imager verification. |
+| Outside-network check | With the Pi off, `foothold verify --kit bob` reaches the expected server and the live catalog when configured. Confirm the gateway denies other destinations with isolated lab services and firewall logs. |
 | Fresh boot | A unique WPA2 SSID matching the printed card appears without known Wi-Fi or an Ethernet cable. No download is required. |
 | Phone | The large code joins the setup AP. The phone receives a 10.77.0.x lease. Captive HTTP opens setup or `http://10.77.0.1/` works manually. |
 | Recovery | An incorrect test password drops the AP, then brings it back with a retry notice. A valid QR image or pasted password completes the next attempt. |
 | Handoff | Setup disappears. The Pi gets a private LAN lease. No Foothold DHCP, captive DNS or setup page runs on the household LAN. |
 | TV | On the same subnet, a Jellyfin client discovers the correct server. The smaller code on the card opens `/tv` and shows the Pi address. Verify manual entry even when discovery works. |
 | Playback | Sign in, play a representative direct-play title for at least 15 minutes, seek forward and back, change subtitles and resume after stop. Record bitrate, dropped frames and stalls. Test a server-transcoded title separately. |
+| Extra ports | Check that the portal requires agreement. On a fresh card with reserved ports, verify the app cannot reach the service before Alice’s grant. Apply 1883 and 2283 and confirm both apps work using the Pi’s address. Remove one grant and verify new sessions fail for only that service. |
+| Live rules | Add a previously unplanned high port on a pinned host in UniFi. Check the numeric address on the Pi’s TV page. Remove it during a test stream and verify disconnection on the next update. Stop the catalog and check that extra services close while Jellyfin continues. |
 | Outage | Disconnect the test server or disable the test peer. New discovery replies stop after the health check. The setup AP stays closed. Restore the service and confirm playback recovers. |
 | Restart and reset | A power cycle rejoins saved Wi-Fi. Booting with the `foothold-reset` marker restores setup, consumes the marker and keeps the original peer. |
 | Retire | Remove the test client from UniFi, confirm access ends and wipe or securely retain the card and any exports. |

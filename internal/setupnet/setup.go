@@ -110,7 +110,7 @@ func serveDNS(c *net.UDPConn) error {
 	}
 }
 
-func Collect(ctx context.Context, iface, id string, retry bool) (portal.WiFi, error) {
+func Collect(ctx context.Context, iface string, setup config.Setup, retry bool) (portal.WiFi, error) {
 	empty := portal.WiFi{}
 	ap, err := net.InterfaceByName(iface)
 	if err != nil {
@@ -139,7 +139,7 @@ func Collect(ctx context.Context, iface, id string, retry bool) (portal.WiFi, er
 	}
 	defer tcp.Close()
 	joined := make(chan portal.WiFi, 1)
-	handler := portal.New(portal.Options{Host: config.SetupIP, ID: id, Retry: retry, Joined: joined})
+	handler := portal.New(portal.Options{Host: config.SetupIP, ID: setup.ID, Services: setup.Services, Retry: retry, Joined: joined})
 	srv := http.Server{Handler: handler, ReadTimeout: 12 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 40 * time.Second, MaxHeaderBytes: 8192}
 	defer srv.Close()
 	failed := make(chan error, 3)

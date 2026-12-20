@@ -35,9 +35,9 @@ func TestSetupRetryRebootOutageAndReset(t *testing.T) {
 		}
 		return nil
 	}
-	m.collect = func(_ context.Context, iface, id string, retry bool) (portal.WiFi, error) {
+	m.collect = func(_ context.Context, iface string, setup config.Setup, retry bool) (portal.WiFi, error) {
 		prompts++
-		if prompts > 3 || iface != "wlan0" || id != s.ID || retry != (prompts == 2) {
+		if prompts > 3 || iface != "wlan0" || setup.ID != s.ID || retry != (prompts == 2) {
 			t.Fatal("unexpected setup prompt")
 		}
 		if _, err := os.Stat(m.saved); !os.IsNotExist(err) {

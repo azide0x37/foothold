@@ -18,7 +18,7 @@ footer{font-size:.85rem;border:0}
 .tv img{width:7.5rem;margin:0}
 .tv code{font-size:.92rem}
 @media(max-width:380px){.tv{flex-wrap:wrap}dd{font-size:.9rem;width:100%}}
-@media print{body{background:white;font-size:11pt}main{padding:0}img{max-width:11rem}h1{font-size:22pt}.tv img{width:6.5rem}}
+@media print{body{background:white;font-size:10pt}main{padding:0;max-width:34rem}img{max-width:10rem}h1{font-size:21pt}.tv img{width:6.5rem}p,dl,.tv{margin:.5rem 0}dl{padding:.6rem 0}}
 
 </style>
 <main>
@@ -31,5 +31,6 @@ footer{font-size:.85rem;border:0}
 <p>If setup doesn’t open, visit <b>http://10.77.0.1</b>. With the owner’s permission, connect the Pi to the TV’s 2.4 GHz Wi-Fi. You can use a Wi-Fi QR image or type the password.</p>
 <p><b>2. Return your phone to Wi-Fi.</b> Open Jellyfin on the TV, select the server and sign in.</p>
 <div class="tv"><img src="{{.Status}}" alt="TV address link"><div><b>Missing server?</b> Scan here with your phone for the TV address.<br><code>http://{{.Host}}.local:8096/tv</code></div></div>
+{{if .Services}}<p>{{.Services}} Scan the smaller code for local addresses.</p>{{end}}
 <footer>Keep this card private. If setup Wi-Fi comes back, scan again to retry.</footer>
 </main></html>

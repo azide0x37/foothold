@@ -1,0 +1,25 @@
+[Unit]
+Description=Foothold service list for %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+EnvironmentFile=/etc/foothold/%i.env
+LoadCredential=owner.json:/etc/foothold/%i.json
+LoadCredential=api-key:/etc/foothold/%i.key
+Environment=UNIFI_API_KEY_FILE=%d/api-key
+ExecStart=/usr/local/bin/foothold catalog --owner %d/owner.json
+Restart=on-failure
+RestartSec=15s
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

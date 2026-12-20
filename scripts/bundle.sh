@@ -1,10 +1,13 @@
 #!/bin/sh
 set -eu
 
-# Collect license texts for dependencies linked into these three binaries.
+# Collect license texts for dependencies linked into the bundled binaries.
 go_bin=$1
 format='{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}}|{{.Dir}}{{end}}{{end}}'
 CGO_ENABLED=0 "$go_bin" list -deps -f "$format" ./cmd/foothold >dist/modules.tmp
+for arch in amd64 arm64; do
+    CGO_ENABLED=0 GOOS=linux GOARCH=$arch "$go_bin" list -deps -f "$format" ./cmd/foothold >>dist/modules.tmp
+done
 CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=6 "$go_bin" list -deps -f "$format" ./cmd/footholdd >>dist/modules.tmp
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 "$go_bin" list -deps -f "$format" ./cmd/footholdd >>dist/modules.tmp
 LC_ALL=C sort -u dist/modules.tmp >dist/modules.sorted
@@ -34,7 +37,8 @@ rm -- dist/modules.tmp dist/modules.sorted
 name="foothold-$("$go_bin" env GOOS)-$("$go_bin" env GOARCH)"
 # An explicit manifest keeps operator-created kits and profiles out of bundles.
 COPYFILE_DISABLE=1 tar -czf "dist/$name.tar.gz" README.md SECURITY.md LICENSE THIRD_PARTY.md \
-    CONTRIBUTING.md docs/hardware.md docs/portal.png docs/handoff.png \
+    CONTRIBUTING.md docs/hardware.md docs/automation.md docs/portal.png docs/handoff.png docs/sharing.png \
     internal/portal/web/jsQR.LICENSE dist/THIRD_PARTY_NOTICES.txt \
+    examples/foothold-catalog@.service dist/foothold-linux-amd64 dist/foothold-linux-arm64 \
     dist/foothold dist/footholdd-armv6 dist/footholdd-arm64
 (cd dist && shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256")

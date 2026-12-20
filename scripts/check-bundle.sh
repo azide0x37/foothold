@@ -34,3 +34,4 @@ check_target footholdd-armv6 footholdd linux arm
 grep -Fq 'foothold provision' help.txt
 grep -Fq 'golang.zx2c4.com/wireguard' dist/THIRD_PARTY_NOTICES.txt
 grep -Fq 'jsQR' dist/THIRD_PARTY_NOTICES.txt
+grep -Fq 'Copyright 2020 Josh Bleecher Snyder' dist/THIRD_PARTY_NOTICES.txt

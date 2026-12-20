@@ -6,7 +6,6 @@ import (
 	"crypto/rand"
 	"encoding/base32"
 	"encoding/base64"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -28,11 +27,17 @@ type Setup struct {
 	Services              string `json:",omitempty"`
 }
 
-func (s Setup) SSID() string { return "Foothold-" + s.ID }
-func (s Setup) Host() string { return strings.ToLower(s.SSID()) }
+func (s Setup) SSID() string      { return "Foothold-" + s.ID }
+func (s Setup) Host() string      { return strings.ToLower(s.SSID()) }
+func (s Setup) LocalName() string { return s.Host() + ".local" }
+func (s Setup) TVAddress() string { return fmt.Sprintf("%s:%d/tv", s.LocalName(), MediaPort) }
 
 func NewSetup(country string) (Setup, error) {
-	s := Setup{ID: strings.ToUpper(hex.EncodeToString(random(3))), Password: base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(random(10)), Country: strings.ToUpper(country)}
+	s := Setup{
+		ID:       friendlyID(),
+		Password: base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(random(10)),
+		Country:  strings.ToUpper(country),
+	}
 	return s, s.Validate()
 }
 func random(n int) []byte { b := make([]byte, n); rand.Read(b); return b }
@@ -51,11 +56,15 @@ const countries = " " +
 	"TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI " +
 	"VN VU WF WS YE YT ZA ZM ZW "
 
+// Earlier kits used six uppercase hex digits. Keep their SSID and hostname
+// unchanged even after a Wi-Fi reset or a daemon upgrade.
+var setupID = regexp.MustCompile("^(?:[0-9A-F]{6}|[a-z]{2,4}-[a-z]{2,4})$")
+
 func (s Setup) Validate() error {
 	if len(s.Country) != 2 || !strings.Contains(countries, " "+s.Country+" ") {
 		return errors.New("specify the two-letter Wi-Fi country of the viewing home")
 	}
-	if !regexp.MustCompile("^[0-9A-F]{6}$").MatchString(s.ID) || !regexp.MustCompile("^[A-Z2-7]{16}$").MatchString(s.Password) {
+	if !setupID.MatchString(s.ID) || !regexp.MustCompile("^[A-Z2-7]{16}$").MatchString(s.Password) {
 		return errors.New("invalid setup credentials")
 	}
 	return nil

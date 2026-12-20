@@ -48,6 +48,8 @@ Review the preview and repeat with `--apply`. The command prepares an unused cli
 
 `--reserve` prepares both ports and leaves access blocked on Alice’s gateway. Omit the flag for Jellyfin alone. To add **unplanned ports later**, use [live sharing](docs/automation.md#live-sharing) with `--catalog` when provisioning.
 
+Each kit gets a short name like `foothold-calm-fox.local`. The temporary Wi-Fi network is `Foothold-calm-fox`, and the same name appears on the card. A reboot, Wi-Fi reset or rewrite from the same kit preserves it. Alice’s `--name bob` stays on her side.
+
 Keep `bob/` private on Alice’s side. Print `bob/card.html` locally for Bob and safely eject the card. With the Pi off, Alice can test from an outside network using `./dist/foothold verify --kit bob`. This checks Jellyfin and, in live mode, the signed list of grants. Check effective firewall policy independently. See [trust boundaries](SECURITY.md).
 
 ### 3. Add services later
@@ -59,13 +61,13 @@ On Alice’s computer, run either command as needed. Omit `--apply` to preview.
 ./dist/foothold revoke --owner bob/owner.json --ports 1883 --apply
 ```
 
-Alice can also edit the destination TCP ports of **Foothold bob to 192.168.20.10** in UniFi. Keep 8096 for Jellyfin and the catalog port if present. Bob uses the Pi’s local address on the same port, for example `foothold-7f2a19.local:2283`. The smaller card QR opens a page with the numeric addresses. No new peer or visit to Bob is needed for these changes.
+Alice can also edit the destination TCP ports of **Foothold bob to 192.168.20.10** in UniFi. Keep 8096 for Jellyfin and the catalog port if present. Bob uses the Pi’s local address on the same port, for example `foothold-calm-fox.local:2283`. The smaller card QR opens a page with the numeric addresses. No new peer or visit to Bob is needed for these changes.
 
 Everyone on Bob’s subnet can attempt to use the shared services. Configure each service’s own authentication and encryption. Read [the operator guide](docs/automation.md) for separate hosts, unplanned ports, revocation behavior and recovery.
 
 ## At Bob’s TV
 
-1. Power up the Pi. Scan the large code on the card and join `Foothold-XXXXXX`. Stay connected if the phone warns about internet access. If the portal doesn't open automatically, open **http://10.77.0.1/** in Safari or another browser.
+1. Power up the Pi. Scan the large code on the card and join the Wi-Fi name printed on the card, for example `Foothold-calm-fox`. Stay connected if the phone warns about internet access. If the portal doesn't open automatically, open **http://10.77.0.1/** in Safari or another browser.
 2. Enter the TV network's Wi-Fi details. On iPhone, [Passwords → Wi-Fi → network → Show Network QR Code](https://support.apple.com/en-euro/guide/iphone/iph96e6aa9bb/ios) lets you take a screenshot to select in the portal. A photo of another screen or printed code also works. The browser decodes the image locally. Review the network name and any extra services. If you accept, tap **Connect Foothold**. You can also paste the password. Delete sensitive screenshots, including any synced copies.
 3. The Pi switches its single radio to the TV's Wi-Fi. Rejoin that network on your phone. If association fails, the setup network returns and you can retry.
 4. Open [Jellyfin for Roku or another Jellyfin client](https://jellyfin.org/clients/). Select the discovered server and sign in. If it's missing, scan the smaller code on your phone to get the numeric address. Enter that address in the TV app.
@@ -75,7 +77,7 @@ Apple's nearby Share Password prompt is designed for Apple devices. Foothold sup
 ## Recovery
 
 - **Changed Wi-Fi** — With the Pi powered off, place an empty file named `foothold-reset` on the root of its FAT boot partition. Boot and use the original setup card. This clears saved Wi-Fi and keeps the peer. A normal network outage leaves setup closed.
-- **Missing TV server** — Visit `http://foothold-xxxxxx.local:8096/tv` from a phone on the same LAN. If mDNS is unavailable, find the Pi's address in the router's DHCP list and use `http://<pi-ip>:8096/tv`. Reserve that IP if the TV saves it.
+- **Missing TV server** — Use the link printed on the card, for example `http://foothold-calm-fox.local:8096/tv`, from a phone on the same LAN. If [multicast DNS](https://www.raspberrypi.com/documentation/computers/remote-access.html) is unavailable, find the Pi's address in the router's DHCP list and use `http://<pi-ip>:8096/tv`. Reserve that IP if the TV saves it.
 - **Waiting for Jellyfin** — Check the public endpoint, peer, firewall, server and account settings. Running `verify --kit bob` with the active Pi's profile can move its WireGuard session to your laptop. Power the Pi off first.
 - **Lost device or card** — Revoke the client on UniFi immediately. Rotate any credentials accessible on a missing card. Reimage to update, using a fresh peer if the old one is no longer trusted.
 

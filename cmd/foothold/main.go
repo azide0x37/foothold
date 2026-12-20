@@ -118,7 +118,7 @@ func run(args []string) error {
 			}
 			notice = config.Shares{Fixed: targets}.Notice()
 		}
-		srv := &http.Server{Handler: portal.New(portal.Options{Host: host, ID: "7F2A19", Demo: true, Services: notice}), ReadHeaderTimeout: 5 * time.Second}
+		srv := &http.Server{Handler: portal.New(portal.Options{Host: host, ID: "calm-fox", Demo: true, Services: notice}), ReadHeaderTimeout: 5 * time.Second}
 		return srv.Serve(l)
 	case "verify", "prepare":
 		peer := f.String("peer", "", "dedicated UniFi WireGuard client profile")
@@ -196,7 +196,7 @@ func run(args []string) error {
 		if err := kit.Write(out, binary, s, t); err != nil {
 			return err
 		}
-		fmt.Printf("Prepared %s for %s.\nCopy the contents of %s/bootfs/ to a fresh Raspberry Pi OS Lite boot partition before first boot.\nPrint %s/card.html for the Wi-Fi owner. Keep the entire kit private.\n", s.SSID(), arch, out, out)
+		fmt.Printf("Prepared %s for %s.\nOpen http://%s on the TV network.\nCopy the contents of %s/bootfs/ to a fresh Raspberry Pi OS Lite boot partition before first boot.\nPrint %s/card.html for the Wi-Fi owner. Keep the entire kit private.\n", s.SSID(), arch, s.TVAddress(), out, out)
 		return nil
 	}
 	return errors.New("unknown command, see foothold help")

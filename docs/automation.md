@@ -1,6 +1,6 @@
 # Alice’s operator guide
 
-Use a unique name, WireGuard peer and card for each household. Never distribute the kit directory. Only the boot files and the printed setup card go to Bob. The card is sensitive too.
+Use a unique household name, WireGuard peer and card for each household. The household label in UniFi is separate from the Pi’s randomly assigned local name. You can find that address in `owner.json` as `LocalName` or on the printable card. Older kits retain their original hexadecimal names. Never distribute the kit directory. Only the boot files and the printed setup card go to Bob. The card is sensitive too.
 
 ## Choose how to share
 

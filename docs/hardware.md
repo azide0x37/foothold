@@ -12,6 +12,7 @@ Record Pi model, image date and architecture, power supply, UniFi Network and ga
 | Phone | The large code joins the setup AP. The phone receives a 10.77.0.x lease. Captive HTTP opens setup or `http://10.77.0.1/` works manually. |
 | Recovery | An incorrect test password drops the AP, then brings it back with a retry notice. A valid QR image or pasted password completes the next attempt. |
 | Handoff | Setup disappears. The Pi gets a private LAN lease. No Foothold DHCP, captive DNS or setup page runs on the household LAN. |
+| Local name | Compare the name on the card and setup handoff with the Pi hostname. On a phone with mDNS, open the small QR link and confirm the address belongs to this Pi. Repeat after a reboot and Wi-Fi reset. |
 | TV | On the same subnet, a Jellyfin client discovers the correct server. The smaller code on the card opens `/tv` and shows the Pi address. Verify manual entry even when discovery works. |
 | Playback | Sign in, play a representative direct-play title for at least 15 minutes, seek forward and back, change subtitles and resume after stop. Record bitrate, dropped frames and stalls. Test a server-transcoded title separately. |
 | Extra ports | Check that the portal requires agreement. On a fresh card with reserved ports, verify the app cannot reach the service before Alice’s grant. Apply 1883 and 2283 and confirm both apps work using the Pi’s address. Remove one grant and verify new sessions fail for only that service. |

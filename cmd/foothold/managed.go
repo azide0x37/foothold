@@ -189,6 +189,7 @@ func managed(args []string) error {
 		if err = plan.Apply(ctx, client); err != nil {
 			return err
 		}
+		fmt.Println("The Pi will use", plan.Owner.LocalName, "on the TV network.")
 		fmt.Println("Verified gateway policy. Keep", filepath.Join(opt.Out, "owner.json"), "on Alice's side.")
 		return finish()
 	}

@@ -32,7 +32,7 @@ func card(s config.Setup) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	status, err := qrcode.Encode("http://"+s.Host()+".local:8096/tv", qrcode.Medium, 360)
+	status, err := qrcode.Encode("http://"+s.TVAddress(), qrcode.Medium, 360)
 	if err != nil {
 		return nil, err
 	}

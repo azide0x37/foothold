@@ -235,6 +235,9 @@ func TestManagedLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if owner.LocalName != p.setup.LocalName() || owner.Boundary.Label != "Foothold bob" {
+		t.Fatal("household label and local device name must remain independent")
+	}
 	if owner.Peer.ID != "bob-peer" || owner.Peer.Public != p.Owner.Peer.Public {
 		t.Fatal("no peer readback")
 	}

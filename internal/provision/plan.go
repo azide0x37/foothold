@@ -33,6 +33,7 @@ type Options struct {
 type Owner struct {
 	Version         int
 	Status, Console string
+	LocalName       string `json:",omitempty"`
 	Media           netip.Addr
 	Boundary        unifi.Boundary
 	Server          unifi.Server
@@ -70,6 +71,7 @@ func New(ctx context.Context, c *unifi.Client, o Options) (*Plan, error) {
 	}
 	p := &Plan{setup: setup, options: o, Owner: Owner{Version: 1, Status: "planned", Media: media, Console: strings.TrimRight(o.Console, "/")}}
 	owner := &p.Owner
+	owner.LocalName = setup.LocalName()
 	enabled, err := config.Targets(o.Allow, media)
 	if err != nil {
 		return nil, err

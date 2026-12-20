@@ -60,6 +60,11 @@ try {
   const image = await phone.locator("img").first().screenshot();
   const homeQR = await phone.locator(".tv img").screenshot();
   await phone.goto(url);
+  const picker=phone.getByRole("combobox",{name:/Wi-Fi network/});
+  assert.equal(await picker.inputValue(),"");
+  assert(await phone.locator("#ssid").isHidden());
+  assert.deepEqual(await picker.locator("option").allTextContents(),["Choose a network","Cedar House","Studio & Loft","Garden 🌿","Other network…"]);
+  await picker.selectOption({label:"Studio & Loft"});
   await phone.screenshot({path:"dist/portal.png",fullPage:true});
   const homeLink = await phone.evaluate(async data => {
     const source = new Image();
@@ -76,6 +81,13 @@ try {
   }, Array.from(homeQR));
   assert.equal(homeLink, homeURL);
   assert(await phone.locator("#import").isVisible());
+  await picker.selectOption("manual");
+  await phone.locator("#ssid").fill("Old name");
+  await phone.evaluate(() => fillWiFi(parseWiFi("WIFI:S:Studio & Loft;T:WPA;P:sample-only;;")));
+  assert.equal(await picker.inputValue(),"1");
+  assert(await phone.locator("#ssid").isDisabled());
+  assert.equal(await phone.locator("#ssid").inputValue(),"");
+  assert.equal(await phone.locator("#password").inputValue(),"sample-only");
   assert(await phone.evaluate(() => document.body.scrollWidth <= innerWidth));
   assert.deepEqual(await phone.evaluate(() => parseWiFi("WIFI:S:Camp\\; site;T:WPA;P:good\\:one\\\\two;;")), {name:"Camp; site",key:"good:one\\two"});
   const upload = image => phone.locator("#image").setInputFiles({name:"wifi.png",mimeType:"image/png",buffer:image});
@@ -85,6 +97,12 @@ try {
   await phone.getByText("Details filled in.",{exact:false}).waitFor();
   assert.equal(await phone.locator("#ssid").inputValue(), "Foothold-" + setup.ID);
   assert.equal(await phone.locator("#password").inputValue(), setup.Password);
+  assert.equal(await picker.inputValue(), "manual");
+  await picker.selectOption({label:"Garden 🌿"});
+  assert(await phone.locator("#ssid").isDisabled());
+  assert.equal(await phone.locator("#password").inputValue(),"");
+  await upload(image);
+  await phone.getByText("Details filled in.",{exact:false}).waitFor();
   assert(!requests.some(r=>r.method()==="POST"));
   await phone.locator("#toggle").click();
   assert.equal(await phone.locator("#password").getAttribute("type"),"text");
@@ -97,7 +115,10 @@ try {
   const posts=requests.filter(r=>r.method()==="POST");
   assert.equal(posts.length,1);
   assert.equal(posts[0].url(),url+"join");
-  assert.deepEqual([...new URLSearchParams(posts[0].postData()).keys()],["token","ssid","password"]);
+  const submitted=new URLSearchParams(posts[0].postData());
+  assert.deepEqual([...submitted.keys()],["token","network","ssid","password"]);
+  assert.equal(submitted.get("network"),"manual");
+  assert.equal(submitted.get("ssid"),"Foothold-"+setup.ID);
   assert(!requests.some(r=>/^https?:/.test(r.url()) && !r.url().startsWith(url)));
   assert.deepEqual(errors,[]);
   for (const [width,height] of [[320,568],[768,1024],[1440,900]]) {
@@ -112,6 +133,11 @@ try {
   const basic = await browser.newPage({javaScriptEnabled:false});
   basic.setDefaultTimeout(5000);
   await basic.goto(url);
+  await basic.locator("#network").selectOption({label:"Garden 🌿"});
+  await basic.locator("#password").fill("12345678");
+  await basic.locator(".join").click();
+  await basic.getByText("Switch back to Wi-Fi.").waitFor();
+  await basic.goto(url);
   await basic.locator("#ssid").fill("Sample Wi-Fi");
   await basic.locator("#password").fill("12345678");
   await basic.locator(".join").click();
@@ -123,8 +149,8 @@ try {
   viewer.setDefaultTimeout(5000);
   await viewer.goto(secondURL);
   await viewer.getByText(/1883, 2283/).waitFor();
+  await viewer.locator("#network").selectOption({label:"Cedar House"});
   await viewer.screenshot({path:"dist/sharing.png",fullPage:true});
-  await viewer.locator("#ssid").fill("Sample Wi-Fi");
   await viewer.locator("#password").fill("12345678");
   await viewer.locator(".join").click();
   const consent = viewer.getByRole("checkbox");
@@ -132,7 +158,11 @@ try {
   assert.equal(viewer.url(),secondURL);
   assert(await viewer.evaluate(() => document.body.scrollWidth <= innerWidth));
   await consent.check();
+  const picked=viewer.waitForRequest(r=>r.method()==="POST");
   await viewer.locator(".join").click();
+  const pickedForm=new URLSearchParams((await picked).postData());
+  assert.equal(pickedForm.get("network"),"0");
+  assert(!pickedForm.has("ssid"));
   await viewer.getByText("Switch back to Wi-Fi.").waitFor();
   console.log("Passed boot kit, setup QR, manual entry, service consent, offline requests, handoff and responsive checks.");
 } finally {

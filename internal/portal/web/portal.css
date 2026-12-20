@@ -17,9 +17,13 @@ h1{font-size:clamp(1.95rem,8vw,2.65rem);letter-spacing:-.055em;line-height:1.08;
 p{margin:0;color:var(--muted)}
 form{margin-top:1.3rem}
 label:not(.pick){display:flex;justify-content:space-between;align-items:center;margin:1rem 0 .3rem;font-weight:620;font-size:.94rem}
-input,button,.pick{font:inherit;color:inherit;border-radius:.75rem}
-input:not([type=hidden],[type=file],[type=checkbox]),.pick{width:100%;background:var(--field);border:1px solid var(--line);padding:.8rem .9rem}
-button,summary,.pick,input[type=file]{cursor:pointer}
+input,select,button,.pick{font:inherit;color:inherit;border-radius:.75rem}
+input:not([type=hidden],[type=file],[type=checkbox]),select,.pick{width:100%;background:var(--field);border:1px solid var(--line);padding:.8rem .9rem}
+select{display:block;min-height:3.15rem;text-overflow:ellipsis}
+select:invalid{color:var(--muted)}
+option{color:var(--ink)}
+button,summary,.pick,input[type=file],select{cursor:pointer}
+#import{margin-top:1.2rem}
 button,.pick{font-weight:620;transition:transform .12s}
 .pick,.secret{position:relative}
 .pick{justify-content:center;color:var(--key)}

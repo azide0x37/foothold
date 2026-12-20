@@ -10,6 +10,7 @@ Record Pi model, image date and architecture, power supply, UniFi Network and ga
 | Outside-network check | With the Pi off, `foothold verify --kit bob` reaches the expected server and the live catalog when configured. Confirm the gateway denies other destinations with isolated lab services and firewall logs. |
 | Fresh boot | A unique WPA2 SSID matching the printed card appears without known Wi-Fi or an Ethernet cable. No download is required. |
 | Phone | The large code joins the setup AP. The phone receives a 10.77.0.x lease. Captive HTTP opens setup or `http://10.77.0.1/` works manually. |
+| Network picker | Check that the expected 2.4 GHz WPA2 Personal network appears once despite multiple access points. Check a name with punctuation. Select **Other network…** to type a name. Try a Wi-Fi QR for a listed network. Confirm that the list refreshes after a failed join and the phone stays connected while using the form. |
 | Recovery | An incorrect test password drops the AP, then brings it back with a retry notice. A valid QR image or pasted password completes the next attempt. |
 | Handoff | Setup disappears. The Pi gets a private LAN lease. No Foothold DHCP, captive DNS or setup page runs on the household LAN. |
 | Local name | Compare the name on the card and setup handoff with the Pi hostname. On a phone with mDNS, open the small QR link and confirm the address belongs to this Pi. Repeat after a reboot and Wi-Fi reset. |
@@ -23,6 +24,10 @@ Record Pi model, image date and architecture, power supply, UniFi Network and ga
 | Retire | Remove the test client from UniFi, confirm access ends and wipe or securely retain the card and any exports. |
 
 Repeat on a Zero W with 32-bit Lite and a Zero 2 W with the chosen 32-bit or 64-bit Lite image. A single radio receives and retransmits each stream. Budget for Wi-Fi airtime, VPN CPU cost and the server home's upload speed. No bitrate or resolution is guaranteed.
+
+## Setup scan
+
+The Pi gives NetworkManager up to ten seconds to scan before starting the setup access point. It lists at most 64 compatible names, strongest first. A failed join triggers another scan while the access point is down. Refreshing the form uses the same list so the single radio can keep serving the phone. If the scan fails or finds no matches, try manual entry or a Wi-Fi QR image. A normal boot with saved credentials skips this setup scan.
 
 ## Original Zero W
 

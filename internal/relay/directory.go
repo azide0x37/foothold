@@ -34,7 +34,7 @@ func (t *Tunnel) directory(lan netip.Prefix, host string, ready *atomic.Pointer[
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.ToLower(strings.TrimSuffix(r.Host, ":80"))
 		if !clientAllowed(r.RemoteAddr, lan) || (name != ip && name != localName && name != host) {
-			http.Error(w, "Local clients only", http.StatusForbidden)
+			http.Error(w, localOnly, http.StatusForbidden)
 			return
 		}
 		h.ServeHTTP(w, r)

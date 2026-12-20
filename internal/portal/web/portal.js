@@ -21,13 +21,48 @@ function parseWiFi(raw) {
 
 const byID = id => document.getElementById(id);
 const password = byID("password"), toggle = byID("toggle");
+const network = byID("network"), ssid = byID("ssid"), manual = byID("manual");
+const imageInput = byID("image"), statusLine = byID("feedback");
+const initialHint = statusLine.textContent;
+
+// Without JavaScript either the native selector or the text field can be
+// used. With it, only show and submit the field the user is working with.
+function showEntryMode() {
+  if (!network) return;
+  const other = network.value === "manual";
+  manual.hidden = !other;
+  ssid.disabled = !other;
+  ssid.required = other;
+  network.required = true;
+}
+if (network) {
+  showEntryMode();
+  network.addEventListener("change", () => {
+    showEntryMode();
+    password.value = "";
+    statusLine.textContent = initialHint;
+    if (!manual.hidden) ssid.focus();
+  });
+}
 toggle.hidden = false;
 toggle.addEventListener("click", () => {
   password.type = password.type === "password" ? "text" : "password";
   toggle.textContent = password.type === "password" ? "Show" : "Hide";
 });
 if (window.jsQR) byID("import").hidden = false;
-const imageInput = byID("image"), statusLine = byID("feedback");
+function fillWiFi({name, key}) {
+  password.type = "password";
+  toggle.textContent = "Show";
+  if (network) {
+    const match = Array.from(network.options).find(o =>
+      !o.disabled && o.value !== "manual" && o.textContent === name);
+    network.value = match ? match.value : "manual";
+    showEntryMode();
+  }
+  ssid.value = ssid.disabled ? "" : name;
+  password.value = key;
+  statusLine.textContent = "Details filled in. Check the name before connecting.";
+}
 imageInput.addEventListener("change", async () => {
   const file = imageInput.files[0];
   if (!file) return;
@@ -47,14 +82,9 @@ imageInput.addEventListener("change", async () => {
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const code = jsQR(pixels.data, pixels.width, pixels.height);
-    const {name, key} = parseWiFi(code.data);
-    password.type = "password";
-    toggle.textContent = "Show";
-    byID("ssid").value = name;
-    password.value = key;
-    statusLine.textContent = "Details filled in. Check the name before connecting.";
+    fillWiFi(parseWiFi(code.data));
   } catch {
-    statusLine.textContent = "Couldn’t read WPA2 Wi-Fi details. Try a closer crop or type them below.";
+    statusLine.textContent = "Couldn’t read WPA2 Wi-Fi details. Try a closer crop or enter them above.";
   } finally {
     URL.revokeObjectURL(url);
     imageInput.value = "";

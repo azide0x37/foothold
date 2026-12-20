@@ -9,6 +9,7 @@ import (
 	"html/template"
 	"mime"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"unicode/utf8"
@@ -35,6 +36,7 @@ func (c WiFi) Validate() error {
 type Options struct {
 	Host, ID, Services, WebApp string
 	Demo, Retry                bool
+	Networks                   []string
 	Joined                     chan<- WiFi
 }
 
@@ -56,8 +58,9 @@ func New(o Options) http.Handler {
 			_ = page.Execute(w, struct {
 				ID, Token, Message, HomeURL, Services, WebApp string
 				Demo, Joining                                 bool
+				Networks                                      []string
 			}{
-				o.ID, token, msg, homeURL, o.Services, o.WebApp, o.Demo, joining,
+				o.ID, token, msg, homeURL, o.Services, o.WebApp, o.Demo, joining, o.Networks,
 			})
 		}
 		if r.Host != o.Host && r.Host != o.Host+":80" {
@@ -108,6 +111,21 @@ func New(o Options) http.Handler {
 			return
 		}
 		wifi := WiFi{r.PostForm.Get("ssid"), r.PostForm.Get("password")}
+		// Select by index into this setup session. Never normalize a broadcast
+		// name or silently choose between a selection and a typed name.
+		pick := r.PostForm.Get("network")
+		if len(r.PostForm["network"]) > 1 || len(r.PostForm["ssid"]) > 1 {
+			render(400, "Choose just one network.", false)
+			return
+		}
+		if pick != "" && pick != "manual" {
+			i, err := strconv.Atoi(pick)
+			if err != nil || i < 0 || i >= len(o.Networks) || wifi.SSID != "" {
+				render(400, "Choose a nearby network or enter a name, then try again.", false)
+				return
+			}
+			wifi.SSID = o.Networks[i]
+		}
 		if err := wifi.Validate(); err != nil {
 			render(400, err.Error(), false)
 			return

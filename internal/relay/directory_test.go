@@ -62,6 +62,11 @@ func TestDirectoryBoundariesAndRevocation(t *testing.T) {
 	if !strings.Contains(check("/services", "192.168.0.40"), "http://192.168.0.40:2283/") {
 		t.Fatal("IP fallback lost")
 	}
+	denied := get("GET", "/", local, "192.168.1.55:50493")
+	if denied.Code != 403 || strings.TrimSpace(denied.Body.String()) != localOnly ||
+		!strings.Contains(denied.Body.String(), "same subnet") {
+		t.Fatal("a routed client should get Wi-Fi instructions without service details")
+	}
 	for _, test := range []struct {
 		method, path, host, remote string
 		code                       int

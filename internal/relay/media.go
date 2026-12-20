@@ -106,12 +106,14 @@ func clientAllowed(addr string, lan netip.Prefix) bool {
 	return err == nil && lan.Contains(src.Addr()) && src.Addr().IsPrivate() && src.Addr() != lan.Addr()
 }
 
+const localOnly = "Join the same Wi-Fi as Foothold, then open the address on your setup card. Only devices on the same subnet can connect."
+
 func handler(lan netip.Prefix, host string, ready *atomic.Pointer[Identity], proxy http.Handler, listeners *atomic.Pointer[serviceStatus]) http.Handler {
 	ip := lan.Addr().String()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.ToLower(strings.TrimSuffix(r.Host, ":8096"))
 		if !clientAllowed(r.RemoteAddr, lan) || (name != ip && name != host+".local" && name != host) {
-			http.Error(w, "Local clients only", http.StatusForbidden)
+			http.Error(w, localOnly, http.StatusForbidden)
 			return
 		}
 		if r.Method == http.MethodConnect || r.URL.IsAbs() || !strings.HasPrefix(r.URL.Path, "/") {

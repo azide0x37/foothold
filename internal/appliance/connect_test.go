@@ -19,7 +19,17 @@ func TestSetupRetryRebootOutageAndReset(t *testing.T) {
 	m := manager{profiles: filepath.Join(dir, "run"), saved: filepath.Join(dir, "state", "wifi"), reset: filepath.Join(dir, "reset")}
 	m.status = filepath.Join(dir, "foothold-status.txt")
 	s, _ := config.NewSetup("US")
-	attempts, prompts := 0, 0
+	attempts, prompts, scans := 0, 0, 0
+	m.scan = func(_ context.Context, own string) []string {
+		if _, err := os.Stat(filepath.Join(m.profiles, setupID+".nmconnection")); !os.IsNotExist(err) || own != s.SSID() {
+			t.Fatal("must scan before starting the setup network")
+		}
+		scans++
+		if scans == 1 {
+			return nil // The portal must still open on scan failure.
+		}
+		return []string{"Sample"}
+	}
 	m.run = func(_ context.Context, bin string, args ...string) error {
 		text := strings.Join(args, " ")
 		if bin != "nmcli" || strings.Contains(text, "secret") || strings.Contains(text, s.Password) {
@@ -36,8 +46,11 @@ func TestSetupRetryRebootOutageAndReset(t *testing.T) {
 		}
 		return nil
 	}
-	m.collect = func(_ context.Context, iface string, setup config.Setup, retry bool) (portal.WiFi, error) {
+	m.collect = func(_ context.Context, iface string, setup config.Setup, retry bool, networks []string) (portal.WiFi, error) {
 		prompts++
+		if scans != prompts || (prompts == 1 && len(networks) != 0) || (prompts > 1 && (len(networks) != 1 || networks[0] != "Sample")) {
+			t.Fatal("portal did not receive its own scan")
+		}
 		if prompts > 3 || iface != "wlan0" || setup.ID != s.ID || retry != (prompts == 2) {
 			t.Fatal("unexpected setup prompt")
 		}
@@ -59,7 +72,7 @@ func TestSetupRetryRebootOutageAndReset(t *testing.T) {
 	if err := m.connect(t.Context(), s); err != nil || attempts != 3 || prompts != 2 {
 		t.Fatalf("reboot: %v", err)
 	}
-	if err := m.connect(t.Context(), s); err == nil || prompts != 2 {
+	if err := m.connect(t.Context(), s); err == nil || prompts != 2 || scans != 2 {
 		t.Fatal("outage reopened setup")
 	}
 	if err := os.WriteFile(m.reset, nil, 0600); err != nil {

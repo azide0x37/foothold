@@ -137,7 +137,10 @@ func run(args []string) error {
 			}
 			notice = config.Shares{Fixed: targets}.Notice()
 		}
-		srv := &http.Server{Handler: portal.New(portal.Options{Host: host, ID: "calm-fox", Demo: true, Services: notice}), ReadHeaderTimeout: 5 * time.Second}
+		srv := &http.Server{Handler: portal.New(portal.Options{
+			Host: host, ID: "calm-fox", Demo: true, Services: notice,
+			Networks: []string{"Cedar House", "Studio & Loft", "Garden 🌿"},
+		}), ReadHeaderTimeout: 5 * time.Second}
 		return srv.Serve(l)
 	case "verify", "prepare":
 		peer := f.String("peer", "", "dedicated UniFi WireGuard client profile")

@@ -113,7 +113,8 @@ type manager struct {
 	profiles, saved, reset string
 	model, status          string
 	run                    func(context.Context, string, ...string) error
-	collect                func(context.Context, string, config.Setup, bool) (portal.WiFi, error)
+	scan                   func(context.Context, string) []string
+	collect                func(context.Context, string, config.Setup, bool, []string) (portal.WiFi, error)
 }
 
 func (m manager) activate(ctx context.Context, id string, data []byte) error {
@@ -145,7 +146,7 @@ func (m manager) forget(ctx context.Context, id string) error {
 func WiFi(ctx context.Context, s config.Setup) error {
 	model, _ := os.ReadFile("/proc/device-tree/model")
 	m := manager{profiles: profileDir, saved: saved, reset: "/boot/firmware/foothold-reset",
-		model: string(model), status: "/boot/firmware/foothold-status.txt", run: run, collect: setupnet.Collect}
+		model: string(model), status: "/boot/firmware/foothold-status.txt", run: run, scan: scanNetworks, collect: setupnet.Collect}
 	return m.connect(ctx, s)
 }
 
@@ -203,6 +204,7 @@ func (m manager) connect(ctx context.Context, s config.Setup) error {
 		return err
 	}
 	for retry := false; ctx.Err() == nil; retry = true {
+		networks := m.scan(ctx, s.SSID())
 		if err := m.activate(ctx, setupID, ap); err != nil {
 			m.stage("Setup access point failed to start")
 			return err
@@ -212,7 +214,7 @@ func (m manager) connect(ctx context.Context, s config.Setup) error {
 		} else {
 			m.stage("Setup access point started")
 		}
-		w, err := m.collect(ctx, Interface, s, retry)
+		w, err := m.collect(ctx, Interface, s, retry, networks)
 		cleanup := m.forget(ctx, setupID)
 		if err != nil || cleanup != nil {
 			m.stage("Setup portal or access point cleanup failed")

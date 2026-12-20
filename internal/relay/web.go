@@ -89,7 +89,7 @@ func (t *Tunnel) webHandler(lan netip.Prefix, host string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.ToLower(r.Host)
 		if !clientAllowed(r.RemoteAddr, lan) || (name != lan.Addr().String()+port && name != host+".local"+port && name != host+port) {
-			http.Error(w, "Local clients only", http.StatusForbidden)
+			http.Error(w, localOnly, http.StatusForbidden)
 			return
 		}
 		if r.Method == http.MethodConnect || r.URL.IsAbs() || !strings.HasPrefix(r.URL.Path, "/") || strings.HasPrefix(r.URL.Path, "//") {

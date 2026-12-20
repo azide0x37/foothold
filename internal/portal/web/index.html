@@ -51,23 +51,35 @@
 {{if .Message}}<p class="error" role="alert">{{.Message}}</p>{{end}}
 <form action="/join" method="post" autocomplete="off">
 <input type="hidden" name="token" value="{{.Token}}">
-<div hidden id="import">
-<label class="pick" for="image">
-<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 13v4h3v4M21 13v3M21 19v2M13 21h1"/></svg>
-<span>Use a Wi-Fi QR image</span>
-<input id="image" type="file" accept="image/*">
-</label>
-<p class="hint" id="feedback" role="status">Decoded on your phone. The image stays here.</p>
-<details><summary>Where’s the code on iPhone?</summary>
-<p>Open Passwords → Wi-Fi, choose your network, then tap Show Network QR Code. Choose a screenshot here, or take a photo of a code on another screen. You can also copy and paste your Wi-Fi password below.</p>
-<p>Anyone with the code can join. Delete the screenshot when done.</p></details>
+{{if .Networks}}
+<label for="network">Wi-Fi network <span class="hint">2.4 GHz</span></label>
+<select id="network" name="network" autocomplete="off" aria-controls="manual">
+<option value="" disabled selected>Choose a network</option>
+{{range $i, $name := .Networks}}<option value="{{$i}}" dir="auto">{{$name}}</option>{{end}}
+<option value="manual">Other network…</option>
+</select>
+{{else}}
+<p class="hint">No compatible networks found. Enter the name of your 2.4 GHz Wi-Fi.</p>
+{{end}}
+<div id="manual">
+<label for="ssid">{{if .Networks}}Other network name{{else}}Network name{{end}}</label>
+<input id="ssid" name="ssid" {{if not .Networks}}required {{end}}maxlength="32" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="Your Wi-Fi name">
 </div>
-<label for="ssid">Network name <span class="hint">2.4 GHz</span></label>
-<input id="ssid" name="ssid" required maxlength="32" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="Your Wi-Fi name">
 <label for="password">Wi-Fi password</label>
 <div class="secret">
 <input type="password" name="password" id="password" required minlength="8" maxlength="63" autocomplete="off" placeholder="Enter or paste">
 <button type="button" id="toggle" aria-controls="password" hidden>Show</button>
+</div>
+<div hidden id="import">
+<label class="pick" for="image">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 13v4h3v4M21 13v3M21 19v2M13 21h1"/></svg>
+<span>Fill from a Wi-Fi QR image</span>
+<input id="image" type="file" accept="image/*">
+</label>
+<p class="hint" id="feedback" role="status">Choose a screenshot or photo. It stays on your phone.</p>
+<details><summary>How do I get a QR code on iPhone?</summary>
+<p>Open <b>Passwords → Wi-Fi</b> and choose your home network. Tap <b>Show Network QR Code</b> and take a screenshot. Return here and choose that screenshot to fill in both fields.</p>
+<p>Anyone with the code can join. Delete the screenshot when done.</p></details>
 </div>
 <p class="note">Only connect with the Wi-Fi owner’s permission. The Pi saves a Wi-Fi key locally{{if not .WebApp}} and makes Jellyfin available on this network{{end}}.</p>
 {{if .Services}}<p class="note">{{.Services}}</p><label class="approval"><input type="checkbox" name="accept_services" required value="yes"> I agree to share {{if .WebApp}}{{.WebApp}}{{else}}these services{{end}} on my network.</label>{{end}}

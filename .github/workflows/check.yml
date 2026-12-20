@@ -1,16 +1,125 @@
-name: Check Foothold
-on: [push, pull_request]
+name: Build and test
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: foothold-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GOFLAGS: -mod=readonly
+  GOTOOLCHAIN: local
+
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  test:
+    name: Go and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          go-version-file: go.mod
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends network-manager mtools
-      - run: make check bundle
-      - run: npm ci --prefix tests --ignore-scripts && node tests/portal.mjs && node tests/directory.mjs
-      - run: git diff --exit-code -- go.mod go.sum
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require an owner tag on the tested main history
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_ACTOR" = azide0x37
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test "$(git cat-file -t "$GITHUB_REF")" = tag
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$(git rev-parse HEAD)"
+          git merge-base --is-ancestor HEAD origin/main
+      - run: bash scripts/check-source.sh
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Enable offline Wi-Fi profile, cloud-init and FAT image tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends network-manager mtools ruby
+          command -v nmcli mformat ruby google-chrome
+      - run: make check build
+      - name: Exercise setup and directory on loopback
+        run: |
+          npm ci --prefix tests --ignore-scripts --no-audit
+          node tests/portal.mjs
+          node tests/directory.mjs
+      - run: git diff --exit-code -- go.mod go.sum tests/package-lock.json
+
+  bundle:
+    needs: test
+    name: Bundle (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-amd64
+            runner: ubuntu-24.04
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+          - platform: darwin-amd64
+            runner: macos-15-intel
+          - platform: darwin-arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Build and inspect the native archive
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          test "$(go env GOOS)-$(go env GOARCH)" = "$PLATFORM"
+          bash scripts/check-source.sh
+          go mod verify
+          make bundle
+          bash scripts/check-bundle.sh
+          git diff --exit-code -- go.mod go.sum
+      - name: Retain candidates only for main or a verified version tag
+        if: >-
+          github.repository == 'azide0x37/foothold' &&
+          (github.ref == 'refs/heads/main' ||
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: foothold-${{ matrix.platform }}
+          path: |
+            dist/foothold-${{ matrix.platform }}.tar.gz
+            dist/foothold-${{ matrix.platform }}.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  checks:
+    name: Foothold CI
+    needs: [test, bundle]
+    if: always()
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all tests and platforms
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"

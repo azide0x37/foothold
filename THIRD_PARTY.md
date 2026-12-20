@@ -1,6 +1,6 @@
 # Third-party components
 
-Foothold code is MIT licensed. The Go module graph is recorded in `go.mod` and `go.sum`. The bundle includes license texts from the Go toolchain, the linked modules and the embedded QR reader in `dist/THIRD_PARTY_NOTICES.txt`.
+Foothold uses the [Apache License 2.0](LICENSE). [NOTICE](NOTICE) preserves the original MIT terms for the earlier source. The Go module graph is recorded in `go.mod` and `go.sum`. The bundle includes license texts from the Go toolchain, the linked modules and the embedded QR reader in `dist/THIRD_PARTY_NOTICES.txt`.
 
 - [WireGuard for Go](https://git.zx2c4.com/wireguard-go/) and [gVisor](https://github.com/google/gvisor) provide the in-process tunnel and TCP stack. WireGuard implementation copyright 2017–2025 WireGuard LLC.
 - [insomniacslk/dhcp](https://github.com/insomniacslk/dhcp) implements the DHCP packet format and interface-bound socket. [Go network packages](https://pkg.go.dev/golang.org/x/net/dns/dnsmessage) supply DNS message handling.

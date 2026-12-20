@@ -1,9 +1,19 @@
-# Contributing
+# Contributing to Foothold
 
-Use Go 1.25 or newer on macOS or Linux. Run commands at the repository root.
+Pick a small behavior you can show with invented data. For example, demonstrate how an offline service appears in the directory or how a phone recovers after an unsuccessful join. Anyone can propose changes, test a build or review a pull request.
+
+## Run the two phone screens
+
+Fork the repository, clone your fork and make a branch from current `main`. Use Go 1.25 or newer and Make on macOS or Linux. At the repository root, run `make build`, then `./dist/foothold preview --services`. Open [the loopback preview](http://127.0.0.1:8787/) in a browser. Stop the process and run `./dist/foothold preview --home` for the shared services page.
+
+## Test a change
+
+Install Node.js 22+ and Google Chrome for the two browser checks. You can run the Go tests and package checks without either. The race detector requires a C compiler.
 
 ```sh
+bash scripts/check-source.sh
 make check bundle
+bash scripts/check-bundle.sh
 npm ci --prefix tests --ignore-scripts
 node tests/portal.mjs
 node tests/directory.mjs
@@ -29,3 +39,14 @@ node tests/directory.mjs
 | `internal/relay` | In-process WireGuard, fixed-destination HTTP and TCP relays, health checks, UDP discovery and TV status |
 
 Keep both households' credentials separate. New network behavior needs a working positive case and a boundary test. Do not include real profiles, images of Wi-Fi codes, exported kits or access tokens in commits or bug reports. Use the [hardware checklist](docs/hardware.md) to report which physical behaviors you verified.
+
+## Open a pull request
+
+1. Explain the change in terms of the operator or the person using the Pi. Include reproduction steps and the checks you ran. Flag anything that still needs hardware.
+2. For UI work, use the synthetic preview screenshots in `dist/`. Inspect them before updating the matching images in `docs/`. The [mark](internal/portal/web/mark.svg) and [README illustration](docs/foothold.svg) are hand-drawn SVGs.
+3. Stage specific files, inspect `git diff --cached` and run `bash scripts/check-source.sh` again. The guard looks for ignored files and common key formats in the index. It cannot recognize every sensitive value. Never push a private kit and rely on CI to catch it.
+4. Target `main`. First-time contributors may need a maintainer to authorize the run. Resolve conversations and keep the branch current. The [workflow](https://github.com/azide0x37/foothold/actions/workflows/check.yml) checks Go, the two browser flows and four macOS/Linux bundles. The repository owner, **@azide0x37**, authorizes merges after checks pass.
+
+By submitting a contribution you agree to provide it under the [Apache License 2.0](LICENSE). Preserve [existing notices](NOTICE), attribute third-party code in [THIRD_PARTY.md](THIRD_PARTY.md) and include required license texts in bundles. Explain any added dependency and its runtime network access.
+
+Use [Issues](https://github.com/azide0x37/foothold/issues) for reproducible bugs and design proposals. Follow the [security policy](SECURITY.md) for private reports. Maintainers can rehearse the [release process](docs/releasing.md) without creating a tag or publishing anything.

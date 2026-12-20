@@ -1,6 +1,10 @@
-# Trust boundaries
+# Security and trust boundaries
 
-Foothold is for a library owner and a viewing household that both opt in. The Pi owner controls the software on the card. Only give Wi-Fi credentials to a device you trust. A dedicated media network that can reach the TV can reduce that trust.
+**[Report a vulnerability privately on GitHub](https://github.com/azide0x37/foothold/security/advisories/new).** Share the revision, platform, affected feature, impact and steps using synthetic data. Keep peer files, API keys, setup cards, network lists, QR images and playback URLs private. If you exposed a credential, revoke or rotate it immediately.
+
+During the hardware preview, security fixes target the latest `main`. Rebuild and reimage to pick up changes. See the [release process](docs/releasing.md) for how packages are checked.
+
+Foothold is for a service owner and a receiving household that both opt in. The Pi owner controls the software on the card. Only give Wi-Fi credentials to a device you trust. A dedicated media network that can reach the TV can reduce that trust.
 
 ## Network path
 
@@ -37,8 +41,6 @@ Jellyfin sees a single peer address for viewers behind the Pi. Foothold strips c
 - Fixed mode opens prepared listeners even while the gateway denies their destinations. Removing a port may leave established sessions running. Live mode requires a fresh signed response to a random challenge, and can close existing connections. The publisher verifies the zone and block inventory on startup and reads only the specific allow policies on each poll. It cannot detect every unrelated rule edit. Revoke the peer itself for immediate retirement.
 - Use a dedicated blank SD or an unbooted stock volume. `--boot` replaces `user-data` and saves a local backup. The file checks do not establish that every other OS file is pristine. `--erase-disk` combined with `--image` and `--apply` destroys the selected disk’s contents. Verify the OS download and the target first. Operator kits and images must be kept in private, trusted directories.
 
-## Scope and reporting
+## Scope and updates
 
-This preview assumes a fresh stock OS, one wlan0 interface, private IPv4, WPA2 Personal, a reachable IPv4 WireGuard endpoint and Jellyfin at the root path on 8096. There is no automatic updater, secure boot or encrypted storage. Reimage for OS and Foothold updates. A Wi-Fi reset leaves WireGuard intact. Revoke the peer and reimage before reuse by a different household.
-
-Report problems privately to the project maintainer. Include the affected revision, OS and steps using synthetic data. Never include peer files, Wi-Fi codes, card images, account tokens, setup forms or playback URLs containing tokens.
+This preview assumes a fresh stock OS, one wlan0 interface, private IPv4, WPA2 Personal, a reachable IPv4 WireGuard endpoint and, for media kits, Jellyfin at the root path on 8096. There is no automatic updater, secure boot or encrypted storage. Reimage for OS and Foothold updates. A Wi-Fi reset leaves WireGuard intact. Revoke the peer and reimage before reuse by a different household.

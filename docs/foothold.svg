@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 164" fill="none">
+  <title>Foothold</title>
+  <desc>A signal shaped like the letter F. A dotted path connects two houses across a mountain valley.</desc>
+  <defs>
+    <g id="house" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#103a34" stroke="#f8f9ee" d="M-25 0v-29L0-53l25 24V0Z"/>
+      <path stroke="#f8f9ee" d="M-32-25 0-56l32 31"/>
+      <path fill="#bcfb60" stroke="#bcfb60" d="M-8 0v-16a8 8 0 0 1 16 0V0Z"/>
+      <circle cx="4" cy="-9" r="1.4" fill="#103a34"/>
+    </g>
+    <path id="fir" fill="#23564a" stroke="#103a34" stroke-linejoin="round" stroke-width="2"
+      d="M0 1v-9m-15 0 10-18h-6l8-15h-5l8-17 8 17H3l8 15H5L15-8Z"/>
+    <circle id="o" r="13.5"/>
+  </defs>
+  <rect width="900" height="164" rx="18" fill="#103a34"/>
+  <!-- The two radii and signal dot also form the portal's app icon. -->
+  <g transform="translate(28 42) scale(1.25)" stroke-width="8" stroke-linecap="round">
+    <path d="M13 50V33a19 19 0 0 1 19-19h18" stroke="#bcfb60"/>
+    <path d="M28 50V39a10 10 0 0 1 10-10h8" stroke="#fcfff6"/>
+    <circle cx="46" cy="46" r="6" fill="#bcfb60"/>
+  </g>
+  <!-- Outlined wordmark. No font or network dependencies. -->
+  <g transform="translate(120 59)" stroke="#fcfff6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 44V11Q0 2 9 2h17M0 24h18"/>
+    <use xlink:href="#o" x="42" y="30.5"/>
+    <use xlink:href="#o" x="80" y="30.5"/>
+    <path d="M108 6v29q0 10 11 9M103 17h15M132 1v43m0-14c0-17 24-18 24-2v16"/>
+    <use xlink:href="#o" x="181" y="30.5"/>
+    <path d="M206 1v35q0 8 4 8M246 1v43"/>
+    <use xlink:href="#o" x="232.5" y="30.5"/>
+  </g>
+  <circle cx="653" cy="70" r="42" fill="#bcfb60"/>
+  <g stroke="#669182" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#103a34">
+    <path d="m510 117 89-73q5-4 10 1l19 19 37-34q6-5 11 1l89 84"/>
+    <path d="m596 93 32-29m16-14 10 2 9-5 9 8 8-5 14 0M592 50l11 9 10-10"/>
+    <path d="m658 99 60-41q3-2 7 1l73 58"/>
+    <path d="M413 121q58-29 126-16 99-45 218 0 69-14 117 17"/>
+    <path d="M427 132q75-30 175-5m99 0q89-24 158 6M564 103l26-5m109 0 31 6"/>
+    <path stroke="#fcfff6" d="M550 43q6-1 10 5 1-6 8-6m148-15q4-1 9 4 2-5 7-5"/>
+  </g>
+  <use xlink:href="#fir" transform="translate(449 115) scale(.75)"/>
+  <use xlink:href="#fir" transform="translate(466 113) scale(1.15)"/>
+  <use xlink:href="#fir" transform="translate(834 114) scale(1.15)"/>
+  <use xlink:href="#fir" transform="translate(854 121) scale(.72)"/>
+  <path d="M517 108C558 108 585 142 650 142S744 108 783 108" stroke="#bcfb60" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <use xlink:href="#house" x="517" y="108"/>
+  <use xlink:href="#house" x="783" y="108"/>
+  <g stroke="#bcfb60" stroke-linecap="round" stroke-width="2.7">
+    <path d="M503 32q14-12 28 0m-23 6q9-8 18 0m-12 6q3-3 6 0M769 32q14-12 28 0m-23 6q9-8 18 0m-12 6q3-3 6 0"/>
+  </g>
+</svg>

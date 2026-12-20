@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
-<rect width="44" height="44" rx="13" fill="#133a35"/>
-<path d="M33.5 15a13.5 13.5 0 1 0 0 14" stroke="#b8f957" stroke-width="3.6" stroke-linecap="round"/>
-<path d="M19.2 14.7a1 1 0 0 0-1.5.9v12.8a1 1 0 0 0 1.5.9l11.4-6.4a1 1 0 0 0 0-1.8Z" fill="#f5faec"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Foothold</title>
+  <rect width="64" height="64" rx="16" fill="#103a34"/>
+  <g stroke-width="8" stroke-linecap="round">
+    <path d="M13 50V33a19 19 0 0 1 19-19h18" stroke="#bcfb60"/>
+    <path d="M28 50V39a10 10 0 0 1 10-10h8" stroke="#fcfff6"/>
+  </g>
+  <circle cx="46" cy="46" r="6" fill="#bcfb60"/>
+</svg>

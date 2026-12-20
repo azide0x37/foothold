@@ -35,10 +35,13 @@ LC_ALL=C sort -u dist/modules.tmp >dist/modules.sorted
 rm -- dist/modules.tmp dist/modules.sorted
 
 name="foothold-$("$go_bin" env GOOS)-$("$go_bin" env GOARCH)"
-# An explicit manifest keeps operator-created kits and profiles out of bundles.
-COPYFILE_DISABLE=1 tar -czf "dist/$name.tar.gz" README.md SECURITY.md LICENSE THIRD_PARTY.md \
-    CONTRIBUTING.md docs/hardware.md docs/automation.md docs/portal.png docs/handoff.png docs/sharing.png docs/home.png \
-    internal/portal/web/jsQR.LICENSE dist/THIRD_PARTY_NOTICES.txt \
-    examples/foothold-catalog@.service dist/foothold-linux-amd64 dist/foothold-linux-arm64 \
-    dist/foothold dist/footholdd-armv6 dist/footholdd-arm64
+# Never recurse into a kit, dist, or a symlink. All members are explicit.
+manifest=scripts/bundle-files.txt
+while IFS= read -r path; do
+    if [ ! -f "$path" ] || [ -L "$path" ] || [ ! -s "$path" ]; then
+        printf 'Unexpected or empty bundle input: %s\n' "$path" >&2
+        exit 1
+    fi
+done <"$manifest"
+COPYFILE_DISABLE=1 tar -czf "dist/$name.tar.gz" -T "$manifest"
 (cd dist && shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256")

@@ -1,18 +1,47 @@
-# Foothold
+# ![Foothold](docs/foothold.svg)
 
-Watch a private Jellyfin library on a Roku in another home. A Raspberry Pi Zero W or Zero 2 W joins the TV’s Wi-Fi, connects to the library through WireGuard and announces Jellyfin on the local network. You can also share specific TCP services through the same Pi.
+[![Build and test](https://github.com/azide0x37/foothold/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/azide0x37/foothold/actions/workflows/check.yml)
+[![Apache 2.0 license](https://img.shields.io/badge/license-Apache%202.0-155149)](LICENSE)
+[![Hardware preview](https://img.shields.io/badge/status-hardware%20preview-bcfb60?labelColor=103a34)](docs/hardware.md)
 
-**Hardware preview.** Software tests cover two real WireGuard peers on loopback, a simulated UniFi console, a disposable FAT image and the mobile setup flow. Physical flashing, a live gateway, Pi radio setup and TV playback still need [hardware checks](docs/hardware.md). Both households must opt in.
+**Watch your Jellyfin library on a TV in another home.** Give someone a Raspberry Pi Zero W or Zero 2 W and a setup card. They join the Pi to their Wi-Fi with a phone, then sign in through the Jellyfin app they already use. The TV needs no VPN software.
 
-<p>
-  <img src="docs/sharing.png" width="255" alt="Phone setup showing the two additional ports and an unchecked permission box">
-  <img src="docs/handoff.png" width="255" alt="Instructions after the Pi switches to home Wi-Fi">
-  <img src="docs/home.png" width="255" alt="Bob’s shared services page with links to Jellyfin and Immich and a copy button for MQTT">
-</p>
+The same Pi can share selected TCP services. For a household that only needs a web app like Paperless-ngx, [prepare a single-app card](docs/automation.md#one-web-app) and skip Jellyfin entirely.
+
+| 1 · Choose Wi-Fi | 2 · Rejoin home Wi-Fi | 3 · Open a service |
+| --- | --- | --- |
+| [![Setup screen with a nearby network selected and a consent box for extra services](docs/sharing.png)](docs/sharing.png) | [![Handoff screen showing the local address and TV instructions](docs/handoff.png)](docs/handoff.png) | [![Directory with links for Jellyfin and Immich, an MQTT address and TV setup](docs/home.png)](docs/home.png) |
+
+These screens use sample data. [Try the preview](#try-it-without-a-pi) · [Prepare a card](#give-bob-a-pi) · [Set up the TV](#at-bobs-tv) · [Troubleshoot](#recovery)
+
+## How it works
+
+Alice runs a server at home. Bob wants to watch on his Roku. Alice prepares one card for Bob with a dedicated WireGuard peer and rules for the services she chooses. Bob decides whether to put it on his network. The Pi connects out to Alice’s gateway, so Bob has no router settings to change.
+
+```text
+Bob’s home                                      Alice’s home
+
+Roku ───┐                                      ┌── Jellyfin
+        ├── Pi Zero ═════ WireGuard ═══ UniFi ─┤
+Phone ──┘                                      └── Approved services
+```
+
+**Use a trusted network at both ends.** Anyone on the Pi’s subnet can try to use the shared ports. WireGuard protects the link between homes. Local HTTP traffic, including sign-in and documents, is unencrypted. Keep application authentication enabled and enforce access at the gateway. [Trust boundaries and private reporting](SECURITY.md)
+
+## Try it without a Pi
+
+This is a **source preview**. Use macOS or Linux with Git, Go 1.25+ and Make. The previews bind to your computer’s loopback interface and use sample services. You need no gateway, SD card or account.
+
+```sh
+git clone https://github.com/azide0x37/foothold.git
+cd foothold
+make build
+./dist/foothold preview --services
+```
+
+Open [the setup preview](http://127.0.0.1:8787/) and enter invented details. Try selecting **Cedar House** or choosing **Other network…**. Stop it with Ctrl+C, run `./dist/foothold preview --home` and reload the page to try the directory. The [hardware checklist](docs/hardware.md) covers the real radio, gateway and playback tests that software checks can’t establish.
 
 ## Give Bob a Pi
-
-Alice runs Jellyfin and administers the UniFi gateway. Bob controls the Wi-Fi at the TV. Each household gets a separate peer, its own setup code and its own destination rules.
 
 | Where | Requirements |
 | --- | --- |
@@ -20,14 +49,13 @@ Alice runs Jellyfin and administers the UniFi gateway. Bob controls the Wi-Fi at
 | Bob | Trusted 2.4 GHz WPA2 Personal Wi-Fi and private IPv4 DHCP. The TV and Pi must be able to reach each other on the same subnet. A dual-band network can work. |
 | Pi | A fresh microSD card and reliable power. Prefer a Zero 2 W for CPU headroom. [Both models](https://www.raspberrypi.com/documentation/computers/zero.html) have a single 2.4 GHz radio. |
 
-Build with Go 1.25+ and Make, or use the bundled `dist/` directory. Try `./dist/foothold preview --services` to see setup on [loopback](http://127.0.0.1:8787/). Use sample credentials. Run `./dist/foothold preview --home` separately to see the service directory with example data.
+Read [Before applying](docs/automation.md#before-applying) first. The walkthrough uses a dedicated server and a fresh card. If you already have a client profile, see [offline setup](docs/automation.md#offline-setup).
 
 ### 1. Authenticate on Alice’s computer
 
 Create a local UniFi Network API key and keep it in a private file or secret manager. Use the console’s HTTPS origin with a trusted certificate. Set `UNIFI_CA` to your PEM trust root if needed. Use `UNIFI_API_KEY` instead of `UNIFI_API_KEY_FILE` if your secret manager provides it directly.
 
 ```sh
-make build
 export UNIFI_CONSOLE=https://gateway.example.org
 export UNIFI_API_KEY_FILE="$HOME/.config/foothold/unifi.key"
 ./dist/foothold unifi
@@ -55,11 +83,22 @@ The large QR and the printed password both join the Pi’s setup Wi-Fi. New kits
 
 Keep `bob/` private on Alice’s side. Print `bob/card.html` locally for Bob and safely eject the card. With the Pi off, Alice can test from an outside network using `./dist/foothold verify --kit bob`. This checks Jellyfin and, in live mode, the signed list of grants. Check effective firewall policy independently. See [trust boundaries](SECURITY.md).
 
-### Share a single web app
+## At Bob’s TV
 
-For a Pi dedicated to one HTTP app, use a [web-only kit](docs/automation.md#one-web-app) with a dedicated, restricted WireGuard profile. The setup card, Wi-Fi consent and home page show only that app. The Pi skips the media listener and UDP discovery.
+1. Power up the Pi. Scan the large code on the card and join the Wi-Fi name printed on the card, for example `Foothold-calm-fox`. Stay connected if the phone warns about internet access. If the portal doesn't open automatically, open **http://10.77.0.1/** in Safari or another browser.
+2. Choose the TV’s Wi-Fi from the list and enter or paste its password. The Pi lists nearby 2.4 GHz WPA2 Personal networks, strongest first. Choose **Other network…** to type a name. If the scan finds nothing, the name field appears automatically. Review the network and any extra services, then tap **Connect Foothold**.
+3. The Pi switches its single radio to the TV's Wi-Fi. Rejoin that network on your phone. If association fails, the setup network returns and you can retry.
+4. Open [Jellyfin for Roku or another Jellyfin client](https://jellyfin.org/clients/). Select the discovered server and sign in. If it's missing, scan the smaller code on your phone and tap **Connect a TV to Jellyfin**. Enter that address in the TV app.
 
-### 3. Add services later
+**To fill both fields on one iPhone**, open [Passwords → Wi-Fi → your home network → Show Network QR Code](https://support.apple.com/en-euro/guide/iphone/iph96e6aa9bb/ios) and take a screenshot. Back in setup, tap **Fill from a Wi-Fi QR image** and choose it. A photo of a printed Wi-Fi code also works. The browser decodes only the image you select, on your phone. Foothold can’t read saved passwords directly. If the captive window blocks image selection, use Safari. Delete sensitive screenshots, including any synced copies.
+
+## Bob’s home page
+
+Once the Pi has joined the TV’s Wi-Fi, open the address printed on the card, for example `http://foothold-calm-fox.local/`. Bookmark it or scan the smaller QR. If the name doesn’t resolve, open `http://<pi-ip>/` instead. **Open** launches a web app. **Copy** puts a service’s host and port on the clipboard for use in an app. **Connect a TV to Jellyfin** shows the numeric server address.
+
+The page refreshes while it’s visible. With live sharing it lists active grants. With fixed sharing it checks which prepared destinations accept a connection through the tunnel. [Label a custom app](docs/automation.md#service-directory) to add a web link on any approved extra port.
+
+## Add services later
 
 On Alice’s computer, run either command as needed. Omit `--apply` to preview.
 
@@ -72,21 +111,6 @@ Alice can also edit the destination TCP ports of **Foothold bob to 192.168.20.10
 
 Everyone on Bob’s subnet can attempt to use the shared services. Configure each service’s own authentication and encryption. Read [the operator guide](docs/automation.md) for separate hosts, unplanned ports, revocation behavior and recovery.
 
-## Bob’s home page
-
-Once the Pi has joined the TV’s Wi-Fi, open the address printed on the card, for example `http://foothold-calm-fox.local/`. Bookmark it or scan the smaller QR. If the name doesn’t resolve, open `http://<pi-ip>/` instead. **Open** launches a web app. **Copy** puts a service’s host and port on the clipboard for use in an app. **Connect a TV to Jellyfin** shows the numeric server address.
-
-The page refreshes while it’s visible. With live sharing it lists active grants. With fixed sharing it checks which prepared destinations accept a connection through the tunnel. [Label a custom app](docs/automation.md#service-directory) to add a web link on any approved extra port.
-
-## At Bob’s TV
-
-1. Power up the Pi. Scan the large code on the card and join the Wi-Fi name printed on the card, for example `Foothold-calm-fox`. Stay connected if the phone warns about internet access. If the portal doesn't open automatically, open **http://10.77.0.1/** in Safari or another browser.
-2. Choose the TV’s Wi-Fi from the list and enter or paste its password. The Pi lists nearby 2.4 GHz WPA2 Personal networks, strongest first. Choose **Other network…** to type a name. If the scan finds nothing, the name field appears automatically. Review the network and any extra services, then tap **Connect Foothold**.
-3. The Pi switches its single radio to the TV's Wi-Fi. Rejoin that network on your phone. If association fails, the setup network returns and you can retry.
-4. Open [Jellyfin for Roku or another Jellyfin client](https://jellyfin.org/clients/). Select the discovered server and sign in. If it's missing, scan the smaller code on your phone and tap **Connect a TV to Jellyfin**. Enter that address in the TV app.
-
-**To fill both fields on one iPhone**, open [Passwords → Wi-Fi → your home network → Show Network QR Code](https://support.apple.com/en-euro/guide/iphone/iph96e6aa9bb/ios) and take a screenshot. Back in setup, tap **Fill from a Wi-Fi QR image** and choose it. A photo of a printed Wi-Fi code also works. The browser decodes only the image you select, on your phone. Foothold can’t read saved passwords directly. If the captive window blocks image selection, use Safari. Delete sensitive screenshots, including any synced copies.
-
 ## Recovery
 
 If the phone cannot join the setup network, check the **setup password** on the matching card. Forget any saved network with that name before trying a replacement card. With the Pi off, the boot volume’s `foothold-status.txt` shows the last recorded setup stage on new images. It contains no Wi-Fi credentials. See the [Zero W compatibility note](docs/hardware.md#original-zero-w).
@@ -98,4 +122,10 @@ If the phone cannot join the setup network, check the **setup password** on the 
 - **Waiting for Jellyfin** — Check the public endpoint, peer, firewall, server and account settings. Running `verify --kit bob` with the active Pi's profile can move its WireGuard session to your laptop. Power the Pi off first.
 - **Lost device or card** — Revoke the client on UniFi immediately. Rotate any credentials accessible on a missing card. Reimage to update, using a fresh peer if the old one is no longer trusted.
 
-See the [hardware test plan](docs/hardware.md) and [contributing guide](CONTRIBUTING.md). Foothold is independent of Ubiquiti, Jellyfin, Roku, Apple and Raspberry Pi. The project uses the [MIT license](LICENSE) with [third-party components](THIRD_PARTY.md).
+## Contribute
+
+Start with the [contributor guide](CONTRIBUTING.md) to run tests, find the relevant code and propose a change. Use [Issues](https://github.com/azide0x37/foothold/issues) for ordinary bugs and [private reporting](https://github.com/azide0x37/foothold/security/advisories/new) for security concerns. Keep real profiles, network names, card images, QR codes and logs private.
+
+[Apache License 2.0](LICENSE) · [Original MIT notice](NOTICE) · [Third-party software](THIRD_PARTY.md) · [Release process](docs/releasing.md)
+
+Foothold is independent of Ubiquiti, Jellyfin, Roku, Apple and Raspberry Pi.

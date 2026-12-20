@@ -28,7 +28,15 @@ LC_ALL=C sort -u dist/modules.tmp >dist/modules.sorted
         case "$version" in
             golang.zx2c4.com/wireguard\ *) printf 'Copyright (C) 2017-2025 WireGuard LLC. All Rights Reserved.\n' ;;
         esac
-        cat "$dir/LICENSE"
+        # github.com/josharian/native ships a lowercase license on Linux.
+        if [ -s "$dir/LICENSE" ]; then
+            cat "$dir/LICENSE"
+        elif [ -s "$dir/license" ]; then
+            cat "$dir/license"
+        else
+            printf 'Missing license for %s\n' "$version" >&2
+            exit 1
+        fi
         if [ -f "$dir/NOTICE" ]; then cat "$dir/NOTICE"; fi
     done <dist/modules.sorted
 } >dist/THIRD_PARTY_NOTICES.txt

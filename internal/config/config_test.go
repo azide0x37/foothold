@@ -1,0 +1,68 @@
+package config
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+const sample = `# Fixture only
+[Interface]
+PrivateKey = AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=
+Address = 10.0.99.5/32, fd00::1/128
+DNS = 192.168.12.1
+MTU = 1420
+[Peer]
+PublicKey = AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=
+AllowedIPs = 0.0.0.0/0, ::/0
+Endpoint = vpn.example.org:51820
+PersistentKeepalive = 25
+`
+
+func TestProfile(t *testing.T) {
+	const media = "192.168.12.3"
+	c, err := Parse(strings.NewReader(strings.ReplaceAll(sample, "\n", "\r\n")), media)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(c)
+	if c.Address.String() != "10.0.99.5" || c.Media.String() != media || strings.Contains(string(data), "0.0.0.0/0") || strings.Contains(string(data), "192.168.12.1") {
+		t.Fatal("imported unrelated settings")
+	}
+	for _, invalid := range []string{
+		sample + "[Peer]\n", sample + "Endpoint = vpn2.example.org:123\n",
+		sample + "PostUp = SecretText", sample + "PresharedKey = SecretText",
+		strings.Replace(sample, "0.0.0.0/0", "10.0.0.0/8", 1),
+		strings.Replace(sample, "51820", "0", 1),
+		strings.Replace(sample, "vpn.example.org", "hostname;SecretText", 1),
+		strings.Replace(sample, "10.0.99.5", "127.0.0.1", 1),
+		strings.Replace(sample, "PrivateKey", "Private", 1),
+		sample + strings.Repeat(" ", 65536),
+	} {
+		_, err := Parse(strings.NewReader(invalid), media)
+		if err == nil || strings.Contains(err.Error(), "SecretText") {
+			t.Fatal("accepted unsafe profile or echoed input")
+		}
+	}
+	for _, m := range []string{"127.0.0.1", "8.8.8.8", "192.168.12.3:8096", "10.0.99.5", "169.254.169.254", "::1", "media.home"} {
+		if _, err := Parse(strings.NewReader(sample), m); err == nil {
+			t.Fatal("allowed", m)
+		}
+	}
+}
+func TestSetup(t *testing.T) {
+	a, err := NewSetup("us")
+	if err != nil || a.Country != "US" {
+		t.Fatal("invalid setup")
+	}
+	b, _ := NewSetup("US")
+	if a.Password == b.Password {
+		t.Fatal("shared setup password")
+	}
+	if _, err := NewSetup("ZZ"); err == nil {
+		t.Fatal("accepted unknown country")
+	}
+	if _, err := NewSetup("US\nx"); err == nil {
+		t.Fatal("accepted invalid country")
+	}
+}

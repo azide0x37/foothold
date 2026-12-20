@@ -1,0 +1,82 @@
+#cloud-config
+hostname: '@HOST@'
+manage_etc_hosts: true
+enable_ssh: false
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: operator
+    lock_passwd: true
+write_files:
+  - path: /etc/systemd/system/foothold-wifi.service
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Foothold Wi-Fi setup and association
+      After=NetworkManager.service
+      Requires=NetworkManager.service
+      StartLimitIntervalSec=0
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      TimeoutStartSec=infinity
+      Restart=on-failure
+      RestartSec=15s
+      UMask=0077
+      ExecStartPre=/usr/bin/raspi-config nonint do_wifi_country @COUNTRY@
+      ExecStart=/usr/local/bin/footholdd wifi
+      ExecStartPost=/usr/bin/systemctl --no-block start foothold.service
+      NoNewPrivileges=yes
+      PrivateTmp=yes
+      ProtectHome=yes
+      InaccessiblePaths=/etc/foothold/tunnel.json
+      LimitCORE=0
+
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/systemd/system/foothold.service
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Foothold Jellyfin relay
+      After=foothold-wifi.service
+      Requires=foothold-wifi.service
+      StartLimitIntervalSec=0
+
+      [Service]
+      DynamicUser=yes
+      LoadCredential=tunnel.json:/etc/foothold/tunnel.json
+      ExecStart=/usr/local/bin/footholdd relay
+      Restart=on-failure
+      RestartSec=10s
+      NoNewPrivileges=yes
+      ProtectSystem=strict
+      ProtectHome=yes
+      PrivateDevices=yes
+      PrivateTmp=yes
+      ProtectKernelTunables=yes
+      ProtectControlGroups=yes
+      ProtectKernelModules=yes
+      CapabilityBoundingSet=
+      RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+      LimitCORE=0
+      Environment=GOMEMLIMIT=115MiB
+  - path: /etc/sysctl.d/99-foothold.conf
+    permissions: '0644'
+    content: |
+      net.ipv4.ip_forward=0
+      net.ipv6.conf.all.forwarding=0
+runcmd:
+  - |
+    set -eu
+    cd /boot/firmware
+    install -d -m 0700 /etc/foothold
+    install -m 0755 footholdd /usr/local/bin/footholdd
+    install -m 0600 setup.json /etc/foothold/setup.json
+    install -m 0600 tunnel.json /etc/foothold/tunnel.json
+    sync
+    rm -- setup.json tunnel.json
+    sysctl -p /etc/sysctl.d/99-foothold.conf
+    systemctl daemon-reload
+    systemctl enable --now --no-block foothold-wifi.service

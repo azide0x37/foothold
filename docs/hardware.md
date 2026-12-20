@@ -1,0 +1,22 @@
+# Hardware acceptance checklist
+
+Software tests do not certify a Pi radio, the captive network assistant, gateway policy or playback. Run the following with two consenting households or two isolated lab networks. Use a dedicated test peer and a limited Jellyfin account. Keep a revocation path on the library gateway.
+
+Record Pi model, image date and architecture, power supply, UniFi Network and gateway versions, Jellyfin version, iOS version, TV model, app version and results. Omit secrets, public addresses and playback URLs.
+
+| Check | Expected observation |
+| --- | --- |
+| Outside-network check | With the Pi off, `foothold verify` reaches the expected server. The dedicated peer may reach only that service under the gateway policies. Check the effective policy and logs. |
+| Fresh boot | A unique WPA2 SSID matching the printed card appears without known Wi-Fi or an Ethernet cable. No download is required. |
+| Phone | The large code joins the setup AP. The phone receives a 10.77.0.x lease. Captive HTTP opens setup or `http://10.77.0.1/` works manually. |
+| Recovery | An incorrect test password drops the AP, then brings it back with a retry notice. A valid QR image or pasted password completes the next attempt. |
+| Handoff | Setup disappears. The Pi gets a private LAN lease. No Foothold DHCP, captive DNS or setup page runs on the household LAN. |
+| TV | On the same subnet, a Jellyfin client discovers the correct server. The smaller code on the card opens `/tv` and shows the Pi address. Verify manual entry even when discovery works. |
+| Playback | Sign in, play a representative direct-play title for at least 15 minutes, seek forward and back, change subtitles and resume after stop. Record bitrate, dropped frames and stalls. Test a server-transcoded title separately. |
+| Outage | Disconnect the test server or disable the test peer. New discovery replies stop after the health check. The setup AP stays closed. Restore the service and confirm playback recovers. |
+| Restart and reset | A power cycle rejoins saved Wi-Fi. Booting with the `foothold-reset` marker restores setup, consumes the marker and keeps the original peer. |
+| Retire | Remove the test client from UniFi, confirm access ends and wipe or securely retain the card and any exports. |
+
+Repeat on a Zero W with 32-bit Lite and a Zero 2 W with the chosen 32-bit or 64-bit Lite image. A single radio receives and retransmits each stream. Budget for Wi-Fi airtime, VPN CPU cost and the server home's upload speed. No bitrate or resolution is guaranteed.
+
+For a lab image with an explicitly configured local operator, inspect `cloud-init status --long`, `systemctl status foothold-wifi foothold` and `journalctl -b -u foothold-wifi -u foothold`. The stock kit has no enabled remote login. Keep diagnostic logs private.

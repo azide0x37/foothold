@@ -1,0 +1,14 @@
+/dist/
+/kit/
+/out/
+node_modules/
+*.conf
+*.nmconnection
+*.key
+*.pem
+**/foothold.json
+**/tunnel.json
+**/setup.json
+**/card.html
+**/bootfs/
+.DS_Store

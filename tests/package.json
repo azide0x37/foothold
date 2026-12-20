@@ -1,0 +1,8 @@
+{
+  "name": "foothold-browser-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "1.55.1"
+  }
+}

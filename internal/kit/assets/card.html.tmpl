@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foothold · {{.ID}}</title>
+<style>
+*{box-sizing:border-box}
+body{font:1rem/1.5 system-ui,sans-serif;color:#133a35;background:#f7f8f2;margin:0}
+main{max-width:29rem;margin:auto;padding:2rem}
+header,footer{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bdcbc3;padding-bottom:1rem}
+header b{font-size:1.5rem;letter-spacing:-.05em}
+code{font:1rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+img{width:min(100%,14rem);display:block;margin:auto}
+h1{line-height:1.1;letter-spacing:-.045em;font-size:2.25rem;margin-bottom:0}
+p{margin:.65rem 0 1rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem;padding:1rem 0;border-block:1px solid #bdcbc3}
+dd{margin:0;text-align:right}
+footer{font-size:.85rem;border:0}
+.tv{display:flex;align-items:center;gap:.8rem;margin:1rem 0}
+.tv img{width:7.5rem;margin:0}
+.tv code{font-size:.92rem}
+@media(max-width:380px){.tv{flex-wrap:wrap}dd{font-size:.9rem;width:100%}}
+@media print{body{background:white;font-size:11pt}main{padding:0}img{max-width:11rem}h1{font-size:22pt}.tv img{width:6.5rem}}
+
+</style>
+<main>
+<header><b>Foothold</b> <code>{{.ID}}</code></header>
+<h1>Get Jellyfin on your TV.</h1>
+<p><b>1. Power up the Pi.</b> After a few minutes, scan this code with your phone to join its setup network. Stay connected even if it says there’s no internet.</p>
+<img src="{{.Image}}" alt="Wi-Fi code for {{.SSID}}">
+<dl><dt>Setup Wi-Fi</dt><dd><code>{{.SSID}}</code></dd>
+<dt>Password</dt><dd><code>{{.Password}}</code></dd></dl>
+<p>If setup doesn’t open, visit <b>http://10.77.0.1</b>. With the owner’s permission, connect the Pi to the TV’s 2.4 GHz Wi-Fi. You can use a Wi-Fi QR image or type the password.</p>
+<p><b>2. Return your phone to Wi-Fi.</b> Open Jellyfin on the TV, select the server and sign in.</p>
+<div class="tv"><img src="{{.Status}}" alt="TV address link"><div><b>Missing server?</b> Scan here with your phone for the TV address.<br><code>http://{{.Host}}.local:8096/tv</code></div></div>
+<footer>Keep this card private. If setup Wi-Fi comes back, scan again to retry.</footer>
+</main></html>

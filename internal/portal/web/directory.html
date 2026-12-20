@@ -23,11 +23,11 @@
 {{template "cabin"}}
 </div>
 <div id="directory">{{template "services" .}}</div>
-<details>
+{{if .TV}}<details>
 <summary><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2.5"/><path d="M8 21h8"/></svg>Connect a TV to Jellyfin<svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
 <p>Open Jellyfin on a TV connected to this Wi-Fi. If the server doesn’t appear, choose <strong>Add Server</strong> and enter this address.</p>
 <div class="tv"><code id="tv-address">{{.TV}}</code><button class="copy" hidden data-copy="tv-address" aria-label="Copy TV address">{{template "copy"}}</button></div>
-</details>
+</details>{{end}}
 <p class="feedback" aria-live="polite"></p>
 {{if .Preview}}<p class="preview">Preview with sample services</p>{{end}}
 </main>

@@ -26,6 +26,20 @@ The integration [schema](https://developer.ui.com/network/v11.1.61/openapi.json)
 
 For unsupported peer creation, export a **new, unused** IPv4 client on that server and add `--peer /path/to/bob.conf`. Every selected host must be covered by the export. Do not use a general-purpose client or an already-distributed key. Foothold takes the address from the file and cannot independently validate this client’s identity on the gateway. If an earlier apply failed, review its state before trying again.
 
+## One web app
+
+For a dedicated HTTP service such as Paperless-ngx, create an IPv4 client on UniFi and restrict it to the service IP and TCP port. Allow return traffic and block other destinations before enabling the peer. Include only that IP as a /32 in the client profile. This offline workflow leaves gateway policy to the operator.
+
+```sh
+./dist/foothold prepare --peer docs.conf --country US --arch armv6 \
+  --web 192.168.20.10:8000 --web-host docs.example.org --web-name Paperless-ngx --out kit
+./dist/foothold verify --kit kit
+```
+
+Use a private IPv4 address and port 1024–65535, excluding 8096. Set `--web-host` to the hostname the app already accepts. The Pi sends that HTTP Host header over WireGuard and never looks up the hostname for routing. It restricts form submissions and WebSocket upgrades to the local origin and keeps same-host redirects on the Pi. A successful check confirms an HTTP response at the root path. Test sign-in and document access separately.
+
+The Pi serves the directory on port 80 and the app on the configured port. It runs no Jellyfin listener, discovery or additional shares. The app must provide its own authentication. Only use this mode on trusted Wi-Fi. Traffic between browser and Pi is plain HTTP, including login details and documents. Apps requiring a secure browser context, HTTPS-only cookies, absolute URLs or external identity providers may need a different setup.
+
 ## SD card options
 
 Use these options on `provision` or `write --kit bob`. Leave them off `provision` to create a private kit first. The default is a preview. All examples assume separate, trusted working directories and a fresh Raspberry Pi OS Lite Trixie image with cloud-init.

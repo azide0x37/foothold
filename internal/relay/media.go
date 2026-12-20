@@ -91,12 +91,7 @@ func (t *Tunnel) proxy(lan netip.Prefix) http.Handler {
 			if serverInfo(r.Out.URL.Path) {
 				r.Out.Header.Set("Accept-Encoding", "identity")
 			}
-			// No forwarded identity from untrusted clients. Go also strips Forwarded and X-Forwarded-* defaults.
-			for k := range r.Out.Header {
-				if strings.HasPrefix(strings.ToLower(k), "x-forwarded-") || strings.EqualFold(k, "X-Real-IP") {
-					r.Out.Header.Del(k)
-				}
-			}
+			stripIdentity(r.Out.Header)
 		},
 		ModifyResponse: func(res *http.Response) error { return t.localize(res, local) },
 		ErrorLog:       log.New(io.Discard, "", 0), // Jellyfin URLs can include API keys
@@ -197,6 +192,9 @@ func (t *Tunnel) Serve(ctx context.Context, iface, host string) error {
 	lan, err := LAN(iface)
 	if err != nil {
 		return err
+	}
+	if t.web != nil {
+		return t.serveWeb(ctx, iface, host, lan)
 	}
 	tcp, err := net.ListenTCP("tcp4", net.TCPAddrFromAddrPort(netip.AddrPortFrom(lan.Addr(), config.MediaPort)))
 	if err != nil {

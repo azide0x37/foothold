@@ -139,7 +139,7 @@ func Collect(ctx context.Context, iface string, setup config.Setup, retry bool) 
 	}
 	defer tcp.Close()
 	joined := make(chan portal.WiFi, 1)
-	handler := portal.New(portal.Options{Host: config.SetupIP, ID: setup.ID, Services: setup.Services, Retry: retry, Joined: joined})
+	handler := portal.New(portal.Options{Host: config.SetupIP, ID: setup.ID, Services: setup.Services, WebApp: setup.WebApp, Retry: retry, Joined: joined})
 	srv := http.Server{Handler: handler, ReadTimeout: 12 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 40 * time.Second, MaxHeaderBytes: 8192}
 	defer srv.Close()
 	failed := make(chan error, 3)

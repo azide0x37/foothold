@@ -39,7 +39,7 @@ write_files:
     permissions: '0644'
     content: |
       [Unit]
-      Description=Foothold service directory and Jellyfin relay
+      Description=Foothold service directory and private relay
       After=foothold-wifi.service
       Requires=foothold-wifi.service
       StartLimitIntervalSec=0

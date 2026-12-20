@@ -13,6 +13,10 @@ func (t *Tunnel) directory(lan netip.Prefix, host string, ready *atomic.Pointer[
 	ip, localName := lan.Addr().String(), host+".local"
 	h := portal.Directory(localName, ip, false, func() portal.DirectoryState {
 		state := portal.DirectoryState{}
+		if t.web != nil {
+			state.WebName = t.web.Name
+			state.WebPort = t.web.Port
+		}
 		s := t.listeners.Load()
 		if s == nil {
 			state.Checking = t.shares.Dynamic() || len(t.shares.Fixed) > 0

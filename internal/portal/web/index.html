@@ -27,23 +27,27 @@
  <path d="M-16-6a24 24 0 0 1 32 0M-10 1a15 15 0 0 1 20 0M-4 8a6 6 0 0 1 8 0" stroke-width="3.4"/><circle cy="13" r="1.6" fill="currentColor" stroke="none"/>
  </g>
  <g class="tv" transform="translate(330 38)">
- <rect x="-21" y="-16" width="42" height="29" rx="4"/><path d="M-9 19H9M-4-8l11 6-11 6Z"/>
+ {{if .WebApp}}<path d="M-14-19H4L14-9V19H-14ZM4-19V-9H14M-7-1H6M-7 6H6"/>{{else}}<rect x="-21" y="-16" width="42" height="29" rx="4"/><path d="M-9 19H9M-4-8l11 6-11 6Z"/>{{end}}
  </g>
 </svg></div>
 <section>
 {{if .Joining}}
 <h1>Switch back to Wi-Fi.</h1>
+{{if .WebApp}}
+<p>Reconnect your phone to the network you chose. Give the Pi a minute to join, then open <b>{{.WebApp}}</b> from your shared services.</p>
+<a class="url" href="{{.HomeURL}}">{{.HomeURL}}</a>
+{{else}}
 <p>The setup network will disappear as Foothold tries to join. Reconnect your phone to the same Wi-Fi as your TV.</p>
 <ol>
 <li>Wait about a minute, then open <b>Jellyfin</b> on your TV and choose the server that appears.</li>
 <li>Open your shared services on your phone. If the TV can’t find Jellyfin, choose <b>Connect a TV</b> for the address.
 <a class="url" href="{{.HomeURL}}">{{.HomeURL}}</a></li>
 <li>Sign in with your Jellyfin account.</li>
-</ol>
+</ol>{{end}}
 <p class="note">If Foothold couldn’t join, its setup network will return. Scan the card again to retry.</p>
 {{else}}
 <h1>Connect to Wi-Fi.</h1>
-<p>Choose the network your TV uses so it can reach Jellyfin through this Pi.</p>
+{{if .WebApp}}<p>Choose a trusted 2.4 GHz network for {{.WebApp}}.</p>{{else}}<p>Choose the network your TV uses so it can reach Jellyfin through this Pi.</p>{{end}}
 {{if .Message}}<p class="error" role="alert">{{.Message}}</p>{{end}}
 <form action="/join" method="post" autocomplete="off">
 <input type="hidden" name="token" value="{{.Token}}">
@@ -65,8 +69,8 @@
 <input type="password" name="password" id="password" required minlength="8" maxlength="63" autocomplete="off" placeholder="Enter or paste">
 <button type="button" id="toggle" aria-controls="password" hidden>Show</button>
 </div>
-<p class="note">Only connect with the Wi-Fi owner’s permission. The Pi saves a Wi-Fi key locally and makes Jellyfin available on this network.</p>
-{{if .Services}}<p class="note">{{.Services}}</p><label class="approval"><input type="checkbox" name="accept_services" required value="yes"> I agree to share these services on my network.</label>{{end}}
+<p class="note">Only connect with the Wi-Fi owner’s permission. The Pi saves a Wi-Fi key locally{{if not .WebApp}} and makes Jellyfin available on this network{{end}}.</p>
+{{if .Services}}<p class="note">{{.Services}}</p><label class="approval"><input type="checkbox" name="accept_services" required value="yes"> I agree to share {{if .WebApp}}{{.WebApp}}{{else}}these services{{end}} on my network.</label>{{end}}
 <button class="join" type="submit">Connect Foothold <span aria-hidden="true">→</span></button>
 </form>
 {{end}}

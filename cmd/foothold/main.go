@@ -32,6 +32,7 @@ const usage = `Foothold · private services between households
   foothold verify  --kit bob
   foothold verify  --peer client.conf --jellyfin 192.168.20.10
   foothold prepare --peer client.conf --jellyfin 192.168.20.10 --country US [--arch armv6|arm64] [--out kit]
+  foothold prepare --peer client.conf --web 192.168.20.10:8000 --web-host docs.example.org --web-name Paperless-ngx --country US
   foothold preview [--port 8787] [--services | --home]
 
 Set UNIFI_CONSOLE and either UNIFI_API_KEY or UNIFI_API_KEY_FILE. Use UNIFI_CA for a private CA.
@@ -141,6 +142,9 @@ func run(args []string) error {
 	case "verify", "prepare":
 		peer := f.String("peer", "", "dedicated UniFi WireGuard client profile")
 		media := f.String("jellyfin", "", "private IPv4 of the Jellyfin server on TCP 8096")
+		web := f.String("web", "", "only relay this HTTP service at private-IPv4:port")
+		webHost := f.String("web-host", "", "upstream HTTP hostname")
+		webName := f.String("web-name", "", "display name of the web application")
 		var country, arch, out, prepared string
 		if args[0] == "verify" {
 			f.StringVar(&prepared, "kit", "", "test a prepared kit with the Pi powered off")
@@ -155,7 +159,7 @@ func run(args []string) error {
 		}
 		var t config.Tunnel
 		if prepared != "" {
-			if *peer != "" || *media != "" {
+			if *peer != "" || *media != "" || *web != "" || *webHost != "" || *webName != "" {
 				return errors.New("--kit already contains the peer and media address")
 			}
 			if err := kit.CheckReady(prepared); err != nil {
@@ -166,8 +170,20 @@ func run(args []string) error {
 				return errors.New("cannot read kit tunnel")
 			}
 		} else {
+			var app *config.WebApp
+			if *web != "" || *webHost != "" || *webName != "" {
+				dst, err := netip.ParseAddrPort(*web)
+				if err != nil || *media != "" || !dst.Addr().Is4() || !dst.Addr().IsPrivate() {
+					return errors.New("use --web private-IPv4:port with --web-host and --web-name instead of --jellyfin")
+				}
+				app = &config.WebApp{Host: *webHost, Name: *webName, Port: dst.Port()}
+				if err := app.Validate(); err != nil {
+					return err
+				}
+				*media = dst.Addr().String()
+			}
 			if *peer == "" || *media == "" {
-				return errors.New("--peer and --jellyfin are required")
+				return errors.New("--peer and either --jellyfin or --web are required")
 			}
 			file, err := os.Open(*peer)
 			if err != nil {
@@ -175,6 +191,7 @@ func run(args []string) error {
 			}
 			defer file.Close()
 			t, err = config.Parse(file, *media)
+			t.Web = app
 			if err != nil {
 				return err
 			}
@@ -185,6 +202,13 @@ func run(args []string) error {
 				return err
 			}
 			defer wg.Close()
+			if t.Web != nil {
+				if err := wg.ProbeWeb(ctx); err != nil {
+					return err
+				}
+				fmt.Printf("Reached %s via WireGuard at %s:%d.\n", t.Web.Name, t.Media, t.Port())
+				return nil
+			}
 			id, err := wg.Probe(ctx)
 			if err != nil {
 				return err
@@ -214,7 +238,7 @@ func run(args []string) error {
 		if err := kit.Write(out, binary, s, t); err != nil {
 			return err
 		}
-		fmt.Printf("Prepared %s for %s.\nOpen %s on the TV network.\nCopy the contents of %s/bootfs/ to a fresh Raspberry Pi OS Lite boot partition before first boot.\nPrint %s/card.html for the Wi-Fi owner. Keep the entire kit private.\n", s.SSID(), arch, s.HomeURL(), out, out)
+		fmt.Printf("Prepared %s for %s.\nOpen %s on the same Wi-Fi.\nCopy the contents of %s/bootfs/ to a fresh Raspberry Pi OS Lite boot partition before first boot.\nPrint %s/card.html for the Wi-Fi owner. Keep the entire kit private.\n", s.SSID(), arch, s.HomeURL(), out, out)
 		return nil
 	}
 	return errors.New("unknown command, see foothold help")

@@ -53,6 +53,10 @@ Each kit gets a short name like `foothold-calm-fox.local`. The temporary Wi-Fi n
 
 Keep `bob/` private on Alice’s side. Print `bob/card.html` locally for Bob and safely eject the card. With the Pi off, Alice can test from an outside network using `./dist/foothold verify --kit bob`. This checks Jellyfin and, in live mode, the signed list of grants. Check effective firewall policy independently. See [trust boundaries](SECURITY.md).
 
+### Share a single web app
+
+For a Pi dedicated to one HTTP app, use a [web-only kit](docs/automation.md#one-web-app) with a dedicated, restricted WireGuard profile. The setup card, Wi-Fi consent and home page show only that app. The Pi skips the media listener and UDP discovery.
+
 ### 3. Add services later
 
 On Alice’s computer, run either command as needed. Omit `--apply` to preview.

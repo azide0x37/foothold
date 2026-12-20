@@ -33,9 +33,9 @@ func (c WiFi) Validate() error {
 }
 
 type Options struct {
-	Host, ID, Services string
-	Demo, Retry        bool
-	Joined             chan<- WiFi
+	Host, ID, Services, WebApp string
+	Demo, Retry                bool
+	Joined                     chan<- WiFi
 }
 
 func New(o Options) http.Handler {
@@ -54,10 +54,10 @@ func New(o Options) http.Handler {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.WriteHeader(status)
 			_ = page.Execute(w, struct {
-				ID, Token, Message, HomeURL, Services string
-				Demo, Joining                         bool
+				ID, Token, Message, HomeURL, Services, WebApp string
+				Demo, Joining                                 bool
 			}{
-				o.ID, token, msg, homeURL, o.Services, o.Demo, joining,
+				o.ID, token, msg, homeURL, o.Services, o.WebApp, o.Demo, joining,
 			})
 		}
 		if r.Host != o.Host && r.Host != o.Host+":80" {

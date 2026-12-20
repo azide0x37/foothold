@@ -15,6 +15,8 @@ import (
 
 // DirectoryState contains only data safe to display on the viewing LAN.
 type DirectoryState struct {
+	WebName                           string
+	WebPort                           uint16
 	Ready, Paused, Checking, Conflict bool
 	Ports                             []uint16
 	Listings                          config.Listings
@@ -67,6 +69,13 @@ func service(port uint16, host string, labels config.Listings) entry {
 }
 
 func directoryData(localName, ip, target string, preview bool, state DirectoryState) directoryView {
+	if state.WebName != "" {
+		app := service(state.WebPort, target, config.Listings{state.WebPort: {Scheme: "http", Name: state.WebName}})
+		if !state.Ready {
+			app.Detail, app.Link, app.Waiting = "Waiting for the app", "", true
+		}
+		return directoryView{LocalName: localName, Preview: preview, Services: []entry{app}}
+	}
 	media := service(config.MediaPort, target, nil)
 	if !state.Ready {
 		media.Detail, media.Link, media.Waiting = "Waiting for the library", "", true

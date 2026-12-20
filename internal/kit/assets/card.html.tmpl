@@ -23,14 +23,14 @@ footer{font-size:.85rem;border:0}
 </style>
 <main>
 <header><b>Foothold</b> <code>{{.ID}}</code></header>
-<h1>Get Jellyfin on your TV.</h1>
+<h1>{{if .WebApp}}Open {{.WebApp}} at home.{{else}}Get Jellyfin on your TV.{{end}}</h1>
 <p><b>1. Power up the Pi.</b> After a few minutes, scan this code with your phone to join its setup network. Stay connected even if it says there’s no internet.</p>
 <img src="{{.Image}}" alt="Wi-Fi code for {{.SSID}}">
 <dl><dt>Setup Wi-Fi</dt><dd><code>{{.SSID}}</code></dd>
 <dt>Password</dt><dd><code>{{.Password}}</code></dd></dl>
-<p>If setup doesn’t open, visit <b>http://10.77.0.1</b>. With the owner’s permission, connect the Pi to the TV’s 2.4 GHz Wi-Fi. You can use a Wi-Fi QR image or type the password.</p>
-<p><b>2. Return your phone to Wi-Fi.</b> Open Jellyfin on the TV, select the server and sign in.</p>
-<div class="tv"><img src="{{.Status}}" alt="Shared services link"><div><b>Shared services</b><br>Scan for apps and TV setup.<br><code>{{.HomeURL}}</code></div></div>
+<p>If setup doesn’t open, visit <b>http://10.77.0.1</b>. With the owner’s permission, connect the Pi to {{if .WebApp}}your{{else}}the TV’s{{end}} 2.4 GHz Wi-Fi. You can use a Wi-Fi QR image or type the password.</p>
+<p><b>2. Return your phone to Wi-Fi.</b> {{if .WebApp}}Wait a minute, then scan the smaller code and choose {{.WebApp}}. Sign in with your own account.{{else}}Open Jellyfin on the TV, select the server and sign in.{{end}}</p>
+<div class="tv"><img src="{{.Status}}" alt="Shared services link"><div><b>Shared services</b><br>{{if not .WebApp}}Scan for apps and TV setup.<br>{{end}}<code>{{.HomeURL}}</code></div></div>
 {{if .Services}}<p>{{.Services}}</p>{{end}}
 <footer>Keep this card private. If setup Wi-Fi comes back, scan again to retry.</footer>
 </main></html>

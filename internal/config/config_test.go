@@ -2,6 +2,7 @@ package config
 
 import (
 	"encoding/json"
+	"net/netip"
 	"strings"
 	"testing"
 )
@@ -64,5 +65,35 @@ func TestSetup(t *testing.T) {
 	}
 	if _, err := NewSetup("US\nx"); err == nil {
 		t.Fatal("accepted invalid country")
+	}
+}
+
+func TestExclusiveWebOrigin(t *testing.T) {
+	tunnel, err := Parse(strings.NewReader(sample), "192.168.1.12")
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := WebApp{Port: 8000, Host: "docs.example.org", Name: "Paperless-ngx"}
+	tunnel.Web = &app
+	if err := tunnel.Validate(); err != nil || tunnel.Port() != 8000 {
+		t.Fatal("invalid web app", err)
+	}
+	tunnel.Shares.Hosts = []netip.Addr{tunnel.Media}
+	if tunnel.Validate() == nil {
+		t.Fatal("permitted additional service host")
+	}
+	for _, host := range []string{"", "docs.example.org:8000", "https://example.org", "docs.example.org\r\nBad: value", "../file", "alice@docs.example.org"} {
+		bad := app
+		bad.Host = host
+		if bad.Validate() == nil {
+			t.Errorf("accepted invalid web host %q", host)
+		}
+	}
+	for _, p := range []uint16{0, 80, 443, 8096} {
+		bad := app
+		bad.Port = p
+		if bad.Validate() == nil {
+			t.Errorf("accepted reserved port %d", p)
+		}
 	}
 }

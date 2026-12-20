@@ -67,16 +67,16 @@ func loopbackPeer(t *testing.T, media http.Handler, setup ...func(*config.Tunnel
 	if len(port) != 2 || port[1] == "0" {
 		t.Fatal("no UDP port")
 	}
-	listener, err := stack.ListenTCPAddrPort(netip.AddrPortFrom(tcfg.Media, config.MediaPort))
+	for _, setupExtra := range setup {
+		setupExtra(&tcfg, stack)
+	}
+	listener, err := stack.ListenTCPAddrPort(netip.AddrPortFrom(tcfg.Media, tcfg.Port()))
 	if err != nil {
 		t.Fatal(err)
 	}
 	srv := &http.Server{Handler: media}
 	go srv.Serve(listener)
 	t.Cleanup(func() { srv.Close() })
-	for _, setupExtra := range setup {
-		setupExtra(&tcfg, stack)
-	}
 	if err := tcfg.Validate(); err != nil {
 		t.Fatal(err)
 	}

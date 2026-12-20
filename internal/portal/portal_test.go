@@ -73,3 +73,38 @@ func TestAdditionalServicesRequireAgreement(t *testing.T) {
 		}
 	}
 }
+
+func TestWebOnlyConsentAndHandoff(t *testing.T) {
+	joined := make(chan WiFi, 1)
+	h := New(Options{Host: "10.77.0.1", ID: "calm-fox", WebApp: "Paperless-ngx", Services: "Accessible on port 8000.", Joined: joined})
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "http://10.77.0.1/", nil))
+	check := func(body string) {
+		if strings.Contains(body, "Jellyfin") || strings.Contains(body, "your TV") || !strings.Contains(body, "Paperless-ngx") {
+			t.Fatal("wrong instructions for a web-only kit")
+		}
+	}
+	check(w.Body.String())
+	match := regexp.MustCompile(`name="token" value="([a-f0-9]+)"`).FindStringSubmatch(w.Body.String())
+	if len(match) != 2 {
+		t.Fatal("missing form token")
+	}
+	values := url.Values{"token": {match[1]}, "ssid": {"House"}, "password": {"fixture-password"}}
+	submit := func() *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "http://10.77.0.1/join", strings.NewReader(values.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Origin", "http://10.77.0.1")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	if resp := submit(); resp.Code == 200 || len(joined) != 0 {
+		t.Fatal("missing approval allowed")
+	}
+	values.Set("accept_services", "yes")
+	resp := submit()
+	if resp.Code != 200 || len(joined) != 1 || !strings.Contains(resp.Body.String(), "http://foothold-calm-fox.local/") {
+		t.Fatal("missing approved handoff")
+	}
+	check(resp.Body.String())
+}

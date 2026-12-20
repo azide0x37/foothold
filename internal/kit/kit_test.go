@@ -44,3 +44,15 @@ func TestFirstBoot(t *testing.T) {
 		t.Fatal("missing card instructions")
 	}
 }
+
+func TestWebOnlyCard(t *testing.T) {
+	s, err := config.NewSetup("US")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.WebApp = "Paperless-ngx"
+	html, err := card(s)
+	if err != nil || !bytes.Contains(html, []byte(s.WebApp)) || bytes.Contains(html, []byte("Jellyfin")) || bytes.Contains(html, []byte(" TV")) || !bytes.Contains(html, []byte(s.HomeURL())) {
+		t.Fatal("wrong web-only setup card")
+	}
+}

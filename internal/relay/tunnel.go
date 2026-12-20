@@ -22,6 +22,7 @@ import (
 )
 
 type Tunnel struct {
+	web       *config.WebApp
 	peer      *device.Device
 	target    *url.URL
 	transport *http.Transport
@@ -82,20 +83,20 @@ func openAt(t config.Tunnel, endpoint string) (*Tunnel, error) {
 		}
 		return c, nil
 	}
-	target := netip.AddrPortFrom(t.Media, config.MediaPort)
+	target := netip.AddrPortFrom(t.Media, t.Port())
 	transport := &http.Transport{
 		DisableCompression: true, IdleConnTimeout: 65 * time.Second, ResponseHeaderTimeout: 90 * time.Second,
 		MaxIdleConnsPerHost: 8, MaxConnsPerHost: 32,
 		DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
 			if network != "tcp" || address != target.String() {
-				return nil, errors.New("denied non-Jellyfin destination")
+				return nil, errors.New("denied unexpected HTTP destination")
 			}
 			ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 			defer cancel()
 			return dial(ctx, target)
 		},
 	}
-	return &Tunnel{peer: dev, target: &url.URL{Scheme: "http", Host: target.String()}, transport: transport, shares: t.Shares,
+	return &Tunnel{peer: dev, web: t.Web, target: &url.URL{Scheme: "http", Host: target.String()}, transport: transport, shares: t.Shares,
 		dial: func(ctx context.Context, dst netip.AddrPort) (net.Conn, error) {
 			if dst != t.Shares.Catalog || !t.Shares.Dynamic() {
 				if err := t.Shares.Check([]netip.AddrPort{dst}); err != nil {

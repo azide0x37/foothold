@@ -24,7 +24,7 @@ const (
 
 type Setup struct {
 	ID, Password, Country string
-	Services              string `json:",omitempty"`
+	Services, WebApp      string `json:",omitempty"`
 }
 
 func (s Setup) SSID() string      { return "Foothold-" + s.ID }
@@ -70,17 +70,47 @@ func (s Setup) Validate() error {
 	return nil
 }
 
+// WebApp selects an exclusive HTTP origin in place of Jellyfin. Host is the
+// HTTP virtual host only. The network target always uses the pinned IPv4.
+type WebApp struct {
+	Port       uint16
+	Host, Name string
+}
+
+func (app WebApp) Validate() error {
+	if !validHost(app.Host) || strings.ContainsAny(app.Host, ":/") {
+		return errors.New("expected the web app's HTTP hostname without scheme or port")
+	}
+	return (Listing{Scheme: "http", Name: app.Name}).validate(app.Port)
+}
+
+func (t Tunnel) Port() uint16 {
+	if t.Web != nil {
+		return t.Web.Port
+	}
+	return MediaPort
+}
+
 // Tunnel never contains a default route, scripts, DNS settings or console credentials.
 type Tunnel struct {
 	Address, Media                      netip.Addr
 	Endpoint                            string
 	PrivateKey, PublicKey, PresharedKey string
-	Shares                              Shares `json:",omitzero"`
+	Shares                              Shares  `json:",omitzero"`
+	Web                                 *WebApp `json:",omitempty"`
 }
 
 func (t Tunnel) Validate() error {
 	if !t.Address.Is4() || !t.Address.IsGlobalUnicast() || !t.Media.Is4() || !t.Media.IsPrivate() || t.Address == t.Media {
-		return errors.New("need a unicast IPv4 tunnel address and a different private Jellyfin IPv4 address")
+		return errors.New("need a unicast IPv4 tunnel address and a different private service IPv4 address")
+	}
+	if t.Web != nil {
+		if err := t.Web.Validate(); err != nil {
+			return err
+		}
+		if len(t.Shares.Fixed)+len(t.Shares.Hosts)+len(t.Shares.Listings) > 0 || t.Shares.Dynamic() {
+			return errors.New("web-only kits cannot have additional destinations")
+		}
 	}
 	if err := t.Shares.Validate(t.Address); err != nil {
 		return err
@@ -123,7 +153,7 @@ func Parse(r io.Reader, media string) (Tunnel, error) {
 	zero := Tunnel{}
 	target, err := netip.ParseAddr(media)
 	if err != nil {
-		return zero, errors.New("expected the private IPv4 address of Jellyfin on port 8096")
+		return zero, errors.New("expected the private IPv4 address of the service")
 	}
 	buf, err := io.ReadAll(io.LimitReader(r, 65537))
 	if err != nil || len(buf) > 65536 {
@@ -188,7 +218,7 @@ func Parse(r io.Reader, media string) (Tunnel, error) {
 		allowed = allowed || p.Contains(target)
 	}
 	if !allowed {
-		return zero, errors.New("Jellyfin address is outside the exported AllowedIPs")
+		return zero, errors.New("service address is outside the exported AllowedIPs")
 	}
 	if err := t.Validate(); err != nil {
 		return zero, err

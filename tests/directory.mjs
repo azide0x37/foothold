@@ -1,4 +1,5 @@
 // Exercise the actual directory handler on a loopback-only sample appliance.
+import { capture } from "./capture.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -18,7 +19,7 @@ try {
   ];
   for (const [width,height,colorScheme,filename] of sizes) {
     const context=await browser.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500,
-      colorScheme,reducedMotion:width===320?"reduce":"no-preference"});
+      colorScheme,deviceScaleFactor:width===390?2:1,reducedMotion:width===320?"reduce":"no-preference"});
     const p=await context.newPage();
     p.setDefaultTimeout(5000);
     p.on("pageerror", e=>problems.push(e.message));
@@ -40,7 +41,12 @@ try {
     assert.equal(await link("Open Immich").getAttribute("href"),"http://foothold-calm-fox.local:2283/");
     assert.equal(await p.locator("#service-1883 a").count(),0);
     assert.equal(await p.locator("#address-1883").textContent(),"foothold-calm-fox.local:1883");
-    await p.screenshot({path:"dist/"+filename+".png",fullPage:true});
+    const product=p.locator(".case");
+    assert.equal(await product.getAttribute("src"),"/case.webp");
+    assert(await product.evaluate(img=>img.complete && img.naturalWidth>0));
+    if (filename==="home") await p.locator("summary").click();
+    await capture(p,filename);
+    if (filename==="home") await p.locator("summary").click();
     const copy=p.getByRole("button",{name:"Copy MQTT address"});
     await copy.click();
     await p.getByText("Address copied.",{exact:true}).waitFor();

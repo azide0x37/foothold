@@ -70,7 +70,7 @@ The 25 lower slots and three rows of 15 lid vents provide a passive airflow path
 
 ## Edit or rebuild
 
-- The [CadQuery source](case.py) generates `silk-v2/models/Foothold.step` with the two shells and their color regions in the assembled position. The full download includes this STEP export. In a source checkout, generate it locally with the first command below. The board and cable are reference dimensions.
+- The [CadQuery source](case.py) generates `silk-v2/models/Foothold.step` with the two shells and their color regions in the assembled position. Run the first command below to generate the STEP file locally. The board and cable are reference dimensions.
 - [Base.stl](silk-v2/models/Base.stl) and [Lid.stl](silk-v2/models/Lid.stl) are ready for monochrome printing in millimeters. For manual multicolor import, group each shell with its matching `-white` and `-lime` meshes. Also include `Base-black.stl` with the tray, assigning it to white or black. Preserve relative coordinates. These five accent meshes fill the recesses during printing.
 - The [project generator](bambu.py) uses Bambu Studio's own local profiles. Its default paths are for macOS. Set `--app` and `--profiles` for another installation.
 

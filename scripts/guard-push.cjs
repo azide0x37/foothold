@@ -12,6 +12,13 @@ const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], 
 });
 const text = (...args) => git(...args).toString('utf8').trim();
 const reviewed = new Map([
+  // CAD renders and loopback phone screens with synthetic network names.
+  ['docs/foothold-case.jpg', '3d747dd4fb76de200494f16080736daeb752ada2c2eafbe734a246f6348fce15'],
+  ['docs/screens/handoff.png', '77c95a2c643c03dac9dd7ce9d3619066038d0f783902ce7373677b6a0147ef19'],
+  ['docs/screens/home.png', 'c52263211dc51fdcb77f4633f1677c7ad76b3f14232e7933b9638f01f4f62810'],
+  ['docs/screens/portal.png', '804b1f206499f7ad3e9f38843fec82555cbc93f8eddb9ea7f067f9945473dd68'],
+  ['docs/screens/sharing.png', '14b3e795dec2530a7216d02bc9697aeee0f49fbf08a7e5291d089edee976e9f1'],
+  ['internal/portal/web/case.webp', '4b7ccb569d5f73899eb582c5558df5b1396de82a5207980a4048dfc2ad692853'],
   // Reinforced cable grip, plate-specific projects and interior views.
   ['hardware/pi-zero-case/silk-v2/models/Base-black.stl', '74a6ea2e9fa5c5a960c0d06519ee37d39d65baeb4c0c0161a7109ca2dc6a825a'],
   ['hardware/pi-zero-case/silk-v2/models/Base-lime.stl', '9c5c2533171dc467e95bf80ba2ed15c92bcdfb8a1e7f6f7ebae344602aa67cad'],

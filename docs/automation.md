@@ -149,4 +149,4 @@ If the firewall API is unavailable, create a dedicated WireGuard peer and restri
 ./dist/foothold write --kit ~/foothold-kit --boot /Volumes/bootfs --apply
 ```
 
-`prepare` works offline with either Jellyfin or [one HTTP app](#one-web-app). The separate `verify` command uses the tunnel. Print `~/foothold-kit/card.html` privately. The [phone and TV instructions](../README.md#at-bobs-tv) are the same.
+`prepare` works offline with either Jellyfin or [one HTTP app](#one-web-app). The separate `verify` command uses the tunnel. Print `~/foothold-kit/card.html` privately. The [phone and TV instructions](setup.md#connect-at-the-tv) are the same.

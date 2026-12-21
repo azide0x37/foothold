@@ -14,7 +14,7 @@
 <body>
 <main>
 <header><img src="/mark.svg" width="38" height="38" alt=""><strong>Foothold</strong><span class="id">{{.ID}}</span></header>
-{{if .Demo}}<p class="demo">Preview only. Use sample details. Nothing is saved.</p>{{end}}
+{{if .Demo}}<p class="demo">Demo only. Use a made-up Wi-Fi password.</p>{{end}}
 <div class="route{{if .Joining}} joining{{end}}" aria-hidden="true">
 <svg viewBox="0 0 360 76" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
  <path class="rail" d="M55 38h91m68 0h91" stroke-dasharray="1 7"/>
@@ -32,22 +32,22 @@
 </svg></div>
 <section>
 {{if .Joining}}
-<h1>Switch back to Wi-Fi.</h1>
+<h1>Rejoin your Wi-Fi</h1>
+<p>Foothold is joining the network you chose. Switch your phone back to that Wi-Fi.</p>
 {{if .WebApp}}
-<p>Reconnect your phone to the network you chose. Give the Pi a minute to join, then open <b>{{.WebApp}}</b> from your shared services.</p>
-<a class="url" href="{{.HomeURL}}">{{.HomeURL}}</a>
+<h2>Open {{.WebApp}}</h2>
+<p>Give Foothold a minute to connect, then choose <b>{{.WebApp}}</b> on your services page.</p>
 {{else}}
-<p>The setup network will disappear as Foothold tries to join. Reconnect your phone to the same Wi-Fi as your TV.</p>
-<ol>
-<li>Wait about a minute, then open <b>Jellyfin</b> on your TV and choose the server that appears.</li>
-<li>Open your shared services on your phone. If the TV can’t find Jellyfin, choose <b>Connect a TV</b> for the address.
-<a class="url" href="{{.HomeURL}}">{{.HomeURL}}</a></li>
-<li>Sign in with your Jellyfin account.</li>
-</ol>{{end}}
-<p class="note">If Foothold couldn’t join, its setup network will return. Scan the card again to retry.</p>
+<h2>Watch on your TV</h2>
+<p>Wait a minute, then open <b>Jellyfin</b> on your TV. Choose the server and sign in.</p>
+<h2>Can’t find the server?</h2>
+<p>Open the link below on your phone and tap <b>Connect a TV to Jellyfin</b>. On the TV, choose <b>Add Server</b> and enter the address shown on your phone.</p>
+{{end}}
+<a class="url" href="{{.HomeURL}}"><strong>Open shared services <span aria-hidden="true">→</span></strong><span>{{.HomeURL}}</span></a>
+<p class="note retry">If the setup network comes back, scan the large code on your card to try again.</p>
 {{else}}
-<h1>Connect to Wi-Fi.</h1>
-{{if .WebApp}}<p>Choose a trusted 2.4 GHz network for {{.WebApp}}.</p>{{else}}<p>Choose the network your TV uses so it can reach Jellyfin through this Pi.</p>{{end}}
+<h1>Connect to Wi-Fi</h1>
+{{if .WebApp}}<p>Choose a trusted network for {{.WebApp}}.</p>{{else}}<p>Choose the Wi-Fi your TV uses.</p>{{end}}
 {{if .Message}}<p class="error" role="alert">{{.Message}}</p>{{end}}
 <form action="/join" method="post" autocomplete="off">
 <input type="hidden" name="token" value="{{.Token}}">
@@ -73,16 +73,17 @@
 <div hidden id="import">
 <label class="pick" for="image">
 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 13v4h3v4M21 13v3M21 19v2M13 21h1"/></svg>
-<span>Fill from a Wi-Fi QR image</span>
+<span>Use a Wi-Fi QR code</span>
 <input id="image" type="file" accept="image/*">
 </label>
-<p class="hint" id="feedback" role="status">Choose a screenshot or photo. It stays on your phone.</p>
-<details><summary>How do I get a QR code on iPhone?</summary>
-<p>Open <b>Passwords → Wi-Fi</b> and choose your home network. Tap <b>Show Network QR Code</b> and take a screenshot. Return here and choose that screenshot to fill in both fields.</p>
-<p>Anyone with the code can join. Delete the screenshot when done.</p></details>
+<p class="hint" id="feedback" role="status">The photo or screenshot stays on your phone.</p>
+<details><summary>Find your Wi-Fi code on iPhone</summary>
+<p>In <b>Passwords</b>, open <b>Wi-Fi</b> and choose your network. Tap <b>Show Network QR Code</b>. Take a screenshot and select it here to fill in both fields.</p>
+<p>Anyone with the code can join. Delete the screenshot after setup.</p></details>
 </div>
-<p class="note">Only connect with the Wi-Fi owner’s permission. The Pi saves a Wi-Fi key locally{{if not .WebApp}} and makes Jellyfin available on this network{{end}}.</p>
-{{if .Services}}<p class="note">{{.Services}}</p><label class="approval"><input type="checkbox" name="accept_services" required value="yes"> I agree to share {{if .WebApp}}{{.WebApp}}{{else}}these services{{end}} on my network.</label>{{end}}
+<p class="note">Ask the Wi-Fi owner before connecting. This Pi stores the Wi-Fi key.</p>
+<p class="note">{{if not .WebApp}}Anyone on this network can reach Jellyfin. {{end}}{{.Services}}</p>
+{{if .Services}}<label class="approval"><input type="checkbox" name="accept_services" required value="yes"> I agree to share {{if .WebApp}}{{.WebApp}}{{else}}these services{{end}}.</label>{{end}}
 <button class="join" type="submit">Connect Foothold <span aria-hidden="true">→</span></button>
 </form>
 {{end}}

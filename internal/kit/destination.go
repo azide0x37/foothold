@@ -11,6 +11,11 @@ import (
 // CheckOutput runs during planning as well as immediately before kit creation.
 // Require an existing, trusted parent so checking a preview creates no files.
 func CheckOutput(out string) error {
+	// filepath.Dir and Join clean ".." lexically. A final rename would
+	// otherwise let the OS resolve that component through a symlink.
+	if filepath.Clean(out) != out && strings.Contains(out, "/../") {
+		return errors.New("choose an unambiguous output directory without interior '..' components")
+	}
 	if _, err := os.Lstat(out); !os.IsNotExist(err) {
 		return fmt.Errorf("choose an unused output directory: %s", out)
 	}
@@ -21,11 +26,11 @@ func CheckOutput(out string) error {
 // or a submodule has a .git file instead of a directory. The CLI also runs on
 // machines with no Git executable.
 func checkPrivateDir(dir string) error {
-	dir, err := filepath.EvalSymlinks(dir)
+	dir, err := filepath.Abs(dir)
 	if err != nil {
 		return fmt.Errorf("check private destination: %w", err)
 	}
-	dir, err = filepath.Abs(dir)
+	dir, err = filepath.EvalSymlinks(dir)
 	if err != nil {
 		return err
 	}

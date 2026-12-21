@@ -30,6 +30,9 @@ func TestPrivateDestinations(t *testing.T) {
 			if err := os.Symlink(sub, link); err != nil {
 				t.Fatal(err)
 			}
+			if err := CheckOutput(link + "/../bob"); err == nil {
+				t.Fatal("accepted ambiguous symlink and parent traversal")
+			}
 			if err := CheckBoot(sub); err == nil || !strings.Contains(err.Error(), "Git checkout") {
 				t.Fatalf("accepted boot destination in Git: %v", err)
 			}

@@ -1,36 +1,44 @@
-# Foothold · Pi Zero case
+# Foothold · Pi Zero case in silk green
 
 A 92 × 82 × 22 mm snap-fit enclosure for a **headerless Raspberry Pi Zero W or Zero 2 W**. The plug stays inside and only the power cord comes out. One plate makes the tray and lid, including all clips and the cable grip. No screws, separate inserts, glue or supports.
 
-![Four-color Foothold enclosure with a green-framed grille and the power cable exiting the back](views/hero.jpg)
+![Silk green case with the Foothold wordmark at the front and three rows of slots at the rear](silk/views/hero.jpg)
+
+The [top view](silk/views/top.jpg) shows the 64 mm wordmark and 45 rear slots. The cable exits on the far side. Both the signal icon and the rounded letters come from [the Foothold banner](../../docs/foothold.svg).
 
 **First-fit prototype.** The CAD and slices passed the checks below. Clip force, cable retention, cooling and the finish of each filament still need a physical print. Images are renders of the print meshes with an illustrative board, cable and jaw deflection.
 
 ## Choose a plate
 
-Open one file **as a project** in Bambu Studio for the A1 mini. Keep the two objects in place. Both exterior faces are down and both sets of internal features point up. The shells occupy 170 × 92 mm including the 6 mm gap. Four-color projects leave room behind them for the prime tower.
+Match the surface on your printer. Open one file **as a project** in Bambu Studio for the A1 mini. Keep the two objects in place. Both exterior faces are down and both sets of internal features point up. The shells occupy 170 × 92 mm including the 6 mm gap. Multicolor projects leave room behind them for the prime tower.
 
-| Nozzle · layer | Four colors with AMS lite | Single color |
-| --- | --- | --- |
-| 0.2 mm · 0.10 mm | [Fine · 11 h 19 min · 56.1 g](prints/Foothold-AMS-0.2.3mf) | [Fine · 10 h 07 min · 51.1 g](prints/Foothold-Mono-0.2.3mf) |
-| 0.4 mm · 0.20 mm | [Standard · 2 h 41 min · 58.0 g](prints/Foothold-AMS-0.4.3mf) | [Standard · 2 h 28 min · 55.3 g](prints/Foothold-Mono-0.4.3mf) |
+| Surface · nozzle | Three colors · AMS lite | Four colors · AMS lite | Single color |
+| --- | --- | --- | --- |
+| Smooth PEI · 0.4 mm | [3 h 01 min · 59.0 g](silk/prints/Foothold-Silk-Smooth-Trio-0.4.3mf) | [3 h 05 min · 59.7 g](silk/prints/Foothold-Silk-Smooth-AMS-0.4.3mf) | [2 h 51 min · 56.9 g](silk/prints/Foothold-Silk-Smooth-Mono-0.4.3mf) |
+| Smooth PEI · 0.2 mm | [10 h 59 min · 56.2 g](silk/prints/Foothold-Silk-Smooth-Trio-0.2.3mf) | [11 h 25 min · 58.0 g](silk/prints/Foothold-Silk-Smooth-AMS-0.2.3mf) | [10 h 07 min · 52.3 g](silk/prints/Foothold-Silk-Smooth-Mono-0.2.3mf) |
+| Textured PEI · 0.4 mm | [3 h 01 min · 59.0 g](silk/prints/Foothold-Silk-Textured-Trio-0.4.3mf) | [3 h 05 min · 59.7 g](silk/prints/Foothold-Silk-Textured-AMS-0.4.3mf) | [2 h 51 min · 56.9 g](silk/prints/Foothold-Silk-Textured-Mono-0.4.3mf) |
+| Textured PEI · 0.2 mm | [10 h 59 min · 56.2 g](silk/prints/Foothold-Silk-Textured-Trio-0.2.3mf) | [11 h 25 min · 58.0 g](silk/prints/Foothold-Silk-Textured-AMS-0.2.3mf) | [10 h 07 min · 52.3 g](silk/prints/Foothold-Silk-Textured-Mono-0.2.3mf) |
 
-Times and weights are Bambu Studio 2.9.2.65 estimates. The projects use a textured PEI plate, 20% gyroid infill and six walls with the 0.2 mm nozzle or four walls with the 0.4 mm nozzle. Check the actual plate, installed nozzle, spool assignments and first-layer preview before printing. Re-slice locally. The files contain no sliced print job.
+For a [Bambu 3D Effect Plate](https://bambulab-eu.myshopify.com/en-at/products/bambu-3d-effect-plate), use **Smooth PEI / High Temp Plate**. For other patterned plates, follow the plate maker’s settings.
+
+**Choose three colors for the same lid with fewer filament changes.** The two multicolor projects differ only on the underside. The three-color version prints the inner arrows and power rails in white. The four-color version uses black for those details.
+
+Times and weights are Bambu Studio 2.9.2.65 estimates. All projects use 20% gyroid infill. The 0.2 mm nozzle uses 0.10 mm layers and six walls. The 0.4 mm nozzle uses 0.20 mm layers and four walls. Check the actual plate, installed nozzle, spool assignments and first-layer preview before printing. Re-slice locally. The files contain no sliced print job.
 
 | Project filament | Suggested AMS lite slot | Material | Visible detail |
 | --- | --- | --- | --- |
-| 1 | A1 | Inland green silk PLA | Grille frame, outer logo stroke, underside arrows and rails |
+| 1 | A1 | Inland green silk PLA | Tray, lid, clips, posts and cable grip |
 | 2 | A2 | Polymaker white silk PLA | Lettering, inner stroke and power symbol |
-| 3 | A3 | Inland LulzBot green matte PLA | Logo dot and outer arrows |
-| 4 | A4 | Black PLA | Both shells, latches, posts and flexible jaws |
+| 3 | A3 | Inland LulzBot green matte PLA | Outer logo stroke, logo dot and outer arrows |
+| 4 | A4 | Black PLA | Optional inner arrows and rails beside the power symbol |
 
-**For 0.2 mm**, this version of Bambu Studio has no A1 mini Generic PLA Silk preset at that diameter. All four slots start from Generic PLA at 1.6 mm³/s maximum. Check both silk spools for nozzle compatibility and tune temperature and flow for those spools. The 0.4 mm project uses Generic PLA Silk for the two silks. Use standard black PLA for the structural parts. Monochrome uses one filament, which you can map to A4.
+**For 0.2 mm**, this version of Bambu Studio has no A1 mini Generic PLA Silk preset at that diameter. All slots start from Generic PLA at 1.6 mm³/s maximum. Check both silk spools for nozzle compatibility and tune temperature and flow for those spools. The 0.4 mm project uses Generic PLA Silk for the two silks. Monochrome uses the green silk in A1. Test the clips and jaws gently in your chosen material before relying on them.
 
 | Recessed single-color lid | Underside of the four-color tray |
 | --- | --- |
-| ![Single-color version with the logo and rail recessed](views/mono.jpg) | ![Power mark at the cable exit and arrows pointing at the opening slots](views/back.jpg) |
+| ![Single-color version with the lettering and mark recessed](silk/views/mono.jpg) | ![Power mark at the cable exit and arrows pointing at the opening slots](silk/views/back.jpg) |
 
-Color is confined to the first 0.4 mm of both parts. That takes four fine layers or two standard layers, with 12 or 6 filament changes respectively. The monochrome version leaves those recesses open.
+The accents are flush with the surface and occupy only the first 0.4 mm. The 0.4 mm projects use four filament changes for three colors and six for four colors. The 0.2 mm projects use eight and thirteen, respectively. Monochrome leaves the logo and underside details recessed.
 
 ## Check the cable first
 
@@ -38,9 +46,9 @@ Choose a **straight micro-USB power plug**. With the plug seated, allow up to **
 
 The target jacket diameter is **2.4–4.4 mm**. Two flexible leaves rise from the tray and grip the cord from the sides. The lid closes over a split 5.2 mm inner opening and a flared outer exit. A plug wider than the inner opening stays captive even if it comes unplugged. The grip is for ordinary handling. A hard tug can still pull the plug out of the Pi, and PLA can relax over time.
 
-![Cutaway view of the cord seated between the flexible jaws behind the plug stop](views/detail.jpg)
+![Cutaway view of the cord seated between the flexible jaws behind the plug stop](silk/views/detail.jpg)
 
-**Optional fit test.** Print [Cable-fit-test.stl](models/Cable-fit-test.stl) in the structural PLA using the same orientation and settings as the case. It contains two short sections of the actual shells on a 40 × 14 mm footprint. The fine test slice took an estimated 50 minutes and 2.7 g. These pieces stay off the main plate and are never installed.
+**Optional fit test.** The [0.4 mm green silk test project](silk/prints/Foothold-Cable-Grip-Green-04.3mf) uses the default 2.05 mm jaw gap and the Textured PEI preset. Match the plate setting to your surface before slicing. Allow about 21 minutes and 2.8 g. For another nozzle or material, slice [Cable-fit-test.stl](silk/models/Cable-fit-test.stl) with your case settings. Both versions print two short sections of the actual shells on a 40 × 14 mm footprint. These pieces stay off the main plate and are never installed.
 
 1. Press a straight length of the unpowered cord into the flared jaws on the taller piece.
 2. Turn the shorter piece over and line up the two half-round openings. Hold the halves together by hand. The test section omits the case latches.
@@ -48,23 +56,23 @@ The target jacket diameter is **2.4–4.4 mm**. Two flexible leaves rise from th
 
 ## Install the Pi
 
-![Tray with a headerless board clipped over all four mounting posts, microSD at right and power cord at back](views/inside.jpg)
+![Tray with a headerless board clipped over all four mounting posts, microSD at right and power cord at back](silk/views/inside.jpg)
 
 1. With power disconnected, insert the microSD card and plug the lead into **PWR IN**, the outer micro-USB socket. The data socket stays empty.
 2. Face the rear cable notch away from you. Set the board components up, microSD to your right and GPIO holes closest to you. Line up the four holes with the tapered pins. Press gently beside the holes until the four short edge clips seat. Stop if the board bows.
 3. Lay the jacket into the inner half-round opening, press it between the jaws and check it sits in the rear notch. Keep the boot clear of the grip and leave the plug unstressed.
-4. Line up the lid opening with the cable and press over the four side latches until the seam is even. Check the plug is seated before connecting power. Leave the top grille and the front and rear slots clear.
+4. Line up the lid opening with the cable and press over the four side latches until the seam is even. Check the plug is seated before connecting power. Leave all three vented faces clear.
 5. To reopen, disconnect power. Follow the underside arrows to the center of each side seam. Ease the lid up with a thin plastic pick, one side at a time. To remove the board, release the short clips beside its mounting holes and lift evenly off the pins.
 
-The 25 lower slots and 80 top hexagons provide a passive airflow path. The board stands 8 mm above the tray floor. The model allows 7.95 mm above a 1.65 mm PCB, leaving 3.55 mm over a 4.4 mm component. Tall headers, add-on boards and external access to HDMI, camera or USB data are outside this design. Open the lid to access the card.
+The 25 lower slots and three rows of 15 lid vents provide a passive airflow path. Every slot measures 5.6 × 1.9 mm. Each lid row matches the front row on a 3.65 mm pitch. The lid has about 444 mm² of open area. The board stands 8 mm above the tray floor. The model allows 7.95 mm above a 1.65 mm PCB, leaving 3.55 mm over a 4.4 mm component. Tall headers, add-on boards and external access to HDMI, camera or USB data are outside this design. Open the lid to access the card.
 
 ## Edit or rebuild
 
-- The [CadQuery source](case.py) generates `models/Foothold.step` with the two shells and their color regions in the assembled position. The full download includes this STEP export. In a source checkout, generate it locally with the first command below. The board and cable are reference dimensions.
-- [Base.stl](models/Base.stl) and [Lid.stl](models/Lid.stl) are ready for monochrome printing in millimeters. For manual multicolor import, load each shell with its matching `-emerald`, `-white` and `-lime` STLs as parts of one object, preserving relative coordinates. The six accent meshes fill the recesses during printing.
+- The [CadQuery source](case.py) generates `silk/models/Foothold.step` with the two shells and their color regions in the assembled position. The full download includes this STEP export. In a source checkout, generate it locally with the first command below. The board and cable are reference dimensions.
+- [Base.stl](silk/models/Base.stl) and [Lid.stl](silk/models/Lid.stl) are ready for monochrome printing in millimeters. For manual multicolor import, group each shell with its matching `-white` and `-lime` meshes. Also include `Base-black.stl` with the tray, assigning it to white or black. Preserve relative coordinates. These five accent meshes fill the recesses during printing.
 - The [project generator](bambu.py) uses Bambu Studio's own local profiles. Its default paths are for macOS. Set `--app` and `--profiles` for another installation.
 
-From this directory, use [uv](https://docs.astral.sh/uv/) to regenerate the models and then the four projects. Both commands overwrite their corresponding generated files.
+From this directory, use [uv](https://docs.astral.sh/uv/) to regenerate the models and the case projects in `silk/`. Add `--plate smooth` or `--plate textured` to the second command to build a single set. Keep `docs/foothold.svg` in its original location. The separate fixture project preserves the stock gap. For a custom grip, slice the regenerated `Cable-fit-test.stl`.
 
 ```sh
 uv run --python 3.12 case.py
@@ -75,11 +83,11 @@ The unloaded jaw gap is 2.05 mm. For a thicker jacket, try `uv run --python 3.12
 
 The generator checks solid validity, closed print meshes, inlay volumes, shell and hardware clearances, room for the grip to spread, and the STEP round trip. The hardware checks use simplified envelopes and exclude the intentional grip interference. The project generator reopens and dry-slices each saved project, checks both objects and filament assignments, and checks plate limits and prime tower separation. These checks do not measure spring force or heat.
 
-For repository contributions, review regenerated binary assets before updating the exact path and digest entries in `scripts/guard-push.cjs`. Generated CAD and 3MF exports can differ byte for byte between builds.
+For repository contributions, review generated files and record their exact paths and digests in `scripts/guard-push.cjs`. Use fresh paths for revised binary files so older commits remain verifiable. The earlier black case with the hexagonal grille remains in the original `prints/`, `views/` and `models/` directories in the repository.
 
 ## Design sources
 
 - Mounting geometry follows the Raspberry Pi [Zero W drawing](https://pip.raspberrypi.com/documents/RP-008367-DS) and [Zero 2 W drawing](https://pip.raspberrypi.com/documents/RP-008358-DS). The 65 × 30 mm board sits on a 58 × 23 mm hole pattern.
 - The post layout and ramp catches adapt Rui Carmo’s [OpenSCAD PiKVM case](https://github.com/rcarmo/openscad-pikvm-case/blob/master/case.scad) to CadQuery, with tapered pins, independent PCB clips and hidden lid catches. The [original MIT notice](LICENSE-Rui-Carmo.txt) accompanies that work. Foothold's own work follows the [repository license](../../LICENSE).
 - [Maxim7745’s split cable grip](https://www.printables.com/model/364723-xt60-grip-and-wire-strain-relief) and [icotek’s split cable glands](https://www.icotek.com/en-us/products/cable-glands) informed the split around a pre-terminated lead. This case uses its own integral jaws.
-- [LeoSpacelab’s solder fume extractor](https://makerworld.com/en/models/3588701-solder-fume-extractor-easy-cheap) inspired the hexagonal grille and clipped accent rails. The mark follows [Foothold’s portal icon](../../internal/portal/web/mark.svg). The lettering is drawn in the generator.
+- [LeoSpacelab’s solder fume extractor](https://makerworld.com/en/models/3588701-solder-fume-extractor-easy-cheap) inspired the first enclosure. This revision repeats the front vents across the lid and uses the SVG’s signal and wordmark groups. The generator resolves the curves, circles and strokes with svgelements and Shapely. No font installation is needed.

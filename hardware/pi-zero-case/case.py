@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12,<3.13"
-# dependencies = ["cadquery==2.6.1", "trimesh==5.2.5"]
+# dependencies = ["cadquery==2.6.1", "trimesh==5.2.5", "shapely==2.1.2", "svgelements==1.9.6"]
 # ///
 """Generate the Foothold enclosure, in mm. Run with uv and Python 3.12.
 
@@ -9,11 +9,14 @@ openscad-pikvm-case (MIT, see LICENSE-Rui-Carmo.txt). All coordinates are in
 assembled space until plate(). Viewed from above, the cord exits towards +Y.
 """
 import argparse
-import math
+import io
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 import cadquery as cq
 import trimesh
+from shapely import LineString, Point, union_all
+from svgelements import SVG, Circle, Line, Move, Path as SVGPath
 
 W, D, R = 92, 82, 14
 WALL, FLOOR, SPLIT, H, DECK = 2.4, 2, 13, 22, 19.6
@@ -62,65 +65,80 @@ def remove(s, tools):
     return s.cut(*tools).clean()
 
 
+SLOT_LENGTH, SLOT_WIDTH, SLOT_PITCH = 5.6, 1.9, 3.65
+VENT_ROWS = (8.25, 15.60, 22.95)
+LOGO_WIDTH, LOGO_Y = 64, -15.6
+
+
+def slot(plane, origin):
+    return (cq.Workplane(plane, origin=origin)
+            .slot2D(SLOT_LENGTH, SLOT_WIDTH, 90).extrude(4).val())
+
+
 def vents():
-    # Flat-to-flat 4 mm hexagons on a staggered grid. The 1.35 mm webs
-    # connect directly to each other in three directions.
-    pitch = 5.35
-    for j in range(-3, 4):
-        count = 11 if j % 2 else 12
-        for i in range(count):
-            x = (i-(count-1)/2)*pitch
-            y = -15 + j*pitch*math.sqrt(3)/2
-            yield (cq.Workplane("XY", origin=(x, y, DECK-0.5))
-                   .polygon(6, 4, circumscribed=True)
-                   .extrude(4).val())
+    # Three full copies of the front row. Leave the rear plug stop intact.
+    for y in VENT_ROWS:
+        for j in range(-7, 8):
+            yield slot("XY", (j*SLOT_PITCH, y, DECK-0.5))
 
 
 def slab(points, z, h=INK):
     return cq.Workplane("XY", origin=(0, 0, z)).polyline(points).close().extrude(h).val()
 
 
-def octagon(w, d, c, x, y, z):
-    a, b = w/2, d/2
-    pts = [(-a+c, -b), (a-c, -b), (a, -b+c), (a, b-c), (a-c, b),
-           (-a+c, b), (-a, b-c), (-a, -b+c)]
-    return slab([(x+u, y+v) for u, v in pts], z)
+def logo():
+    """Read the icon and lettering directly from the repository's banner."""
+    source = Path(__file__).resolve().parents[2] / "docs/foothold.svg"
+    svg = ET.parse(source).getroot()
+    # Retain the circle definition used by the letters and the two logo
+    # groups. Exclude the banner background and the landscape illustration.
+    keep = svg.findall("{*}g")[:2]
+    for node in list(svg):
+        if node not in keep and not node.tag.endswith("defs"):
+            svg.remove(node)
+    inks = {"#bcfb60": [], "#fcfff6": []}
+    shapes = SVG.parse(io.BytesIO(ET.tostring(svg)))
+    for s in shapes.elements():
+        if isinstance(s, Circle):
+            center = Point(s.cx, s.cy)
+            if s.fill.value is not None:
+                inks[str(s.fill)].append(center.buffer(s.rx, quad_segs=32))
+            else:
+                half = s.stroke_width/2
+                ring = center.buffer(s.rx+half, quad_segs=32).difference(
+                    center.buffer(s.rx-half, quad_segs=32))
+                inks[str(s.stroke)].append(ring)
+        elif isinstance(s, SVGPath):
+            for part in s.as_subpaths():
+                points = []
+                for seg in part:
+                    if isinstance(seg, Move):
+                        points.append(tuple(seg.end))
+                    else:
+                        n = 1 if isinstance(seg, Line) else 40
+                        points.extend(tuple(seg.point(i/n)) for i in range(1, n+1))
+                inks[str(s.stroke)].append(LineString(points).buffer(
+                    s.stroke_width/2, quad_segs=24, cap_style="round", join_style="round"))
 
+    bounds = union_all([item for group in inks.values() for item in group]).bounds
+    x0, y0, x1, y1 = bounds
+    scale = LOGO_WIDTH/(x1-x0)
 
-def grille_frame():
-    z = H-INK
-    outer = octagon(74, 39, 6.6, 0, -15, z)
-    inner = octagon(69.6, 34.6, 5.3, 0, -15, z)
-    # Black interruptions between a central rail and each shoulder.
-    cuts = [box(1.4, 42, 1, x, -15, z-0.1) for x in [-25, 25]]
-    return remove(outer, [inner, *cuts]).Solids()
+    def wire(ring):
+        pts = [((x-(x0+x1)/2)*scale, LOGO_Y-(y-(y0+y1)/2)*scale, H-INK)
+               for x, y in list(ring.coords)[:-1]]
+        return cq.Wire.makePolygon(pts, close=True)
 
+    def regions(color, count):
+        # Less than 0.01 mm contour simplification in the printed part.
+        p = union_all(inks[color]).simplify(0.007/scale)
+        if not p.is_valid or len(p.geoms) != count:
+            raise ValueError("Check the logo shapes in docs/foothold.svg")
+        return [cq.Solid.extrudeLinear(wire(poly.exterior),
+                                       [wire(i) for i in poly.interiors],
+                                       (0, 0, INK)) for poly in p.geoms]
 
-def legend():
-    # Original block lettering. No dependence on installed fonts.
-    z = H-INK
-    w, h, t, r = 5.2, 7.6, 1.35, 2.0
-    for i, c in enumerate("FOOTHOLD"):
-        x, y = -14.7+6.65*i, 19.65
-        def bar(dx, dy, px, py):
-            return box(dx, dy, INK, x+px, y+py, z)
-        left = bar(t, h, -(w-t)/2, 0)
-        top = bar(w, t, 0, (h-t)/2)
-        if c in "OD":
-            outer = roundbox(w, h, r, z, H).val().translate((x, y, 0))
-            inner = roundbox(w-2*t, h-2*t, r-t, z-0.2, H+0.2).val().translate((x, y, 0))
-            if c == "D":
-                outer = outer.fuse(left, bar(w/2, h, -w/4, 0))
-                inner = inner.fuse(bar((w-2*t)/2, h-2*t, -(w-2*t)/4, 0))
-            yield outer.cut(inner).clean()
-        if c == "F":
-            yield unite(left, [top, bar(w-0.8, t, -0.4, 0.35)])
-        if c == "T":
-            yield unite(top, [bar(t, h, 0, 0)])
-        if c == "H":
-            yield unite(left, [bar(t, h, (w-t)/2, 0), bar(w, t, 0, 0)])
-        if c == "L":
-            yield unite(left, [bar(w, t, 0, -(h-t)/2)])
+    return {"Lid-lime": regions("#bcfb60", 2), "Lid-white": regions("#fcfff6", 9)}
 
 
 def underside():
@@ -136,36 +154,11 @@ def underside():
                         (0.1, 4.7), (-2.8, -0.9), (-0.6, -0.9)]], 0))
     for x in (-6, 6):
         main.append(box(1.3, 8, INK, PWR+x, 30, 0))
-    return {"Base-emerald": main, "Base-white": flash, "Base-lime": small}
-
-
-def mark():
-    """The two rounded strokes and dot in internal/portal/web/mark.svg."""
-    scale = 0.32
-    def xy(u, v):
-        return (-28.2+(u-32)*scale, 19.65+(32-v)*scale)
-
-    def stroke(x, y, r, end):
-        w = 4
-        u = x+r
-        return (cq.Workplane("XY", origin=(0, 0, H-INK))
-                .moveTo(*xy(x-w, 50)).lineTo(*xy(x-w, y))
-                .threePointArc(xy(u-(r+w)/2**0.5, y-(r+w)/2**0.5), xy(u, y-r-w))
-                .lineTo(*xy(end, y-r-w))
-                .threePointArc(xy(end+w, y-r), xy(end, y-r+w))
-                .lineTo(*xy(u, y-r+w))
-                .threePointArc(xy(u-(r-w)/2**0.5, y-(r-w)/2**0.5), xy(x+w, y))
-                .lineTo(*xy(x+w, 50))
-                .threePointArc(xy(x, 50+w), xy(x-w, 50))
-                .close().extrude(INK).val())
-    return [stroke(13, 33, 19, 50), stroke(28, 39, 10, 46),
-            cyl(6*scale, INK, *xy(46, 46), H-INK)]
+    return {"Base-black": main, "Base-white": flash, "Base-lime": small}
 
 
 def intake(x, y):
-    # Arch over a short span on each side wall. Nothing vents into the desk.
-    return (cq.Workplane("XZ", origin=(x, y+2, 7.3))
-            .slot2D(5.6, 1.9, 90).extrude(4).val())
+    return slot("XZ", (x, y+2, 7.3))
 
 
 def post(x, y):
@@ -239,8 +232,8 @@ def base(ease, gap):
     outside = (rounded(0, 0, SPLIT).edges("<Z").chamfer(1.45)
                .edges(">Z").chamfer(0.45).val())
     body = drill_shell(outside.cut(rounded(WALL, FLOOR, SPLIT+1).val()))
-    tools = [intake(j*3.65, -39.75) for j in range(-7, 8)]
-    tools += [intake(j*3.65, 39.75) for j in range(-2, 8)]
+    tools = [intake(j*SLOT_PITCH, -39.75) for j in range(-7, 8)]
+    tools += [intake(j*SLOT_PITCH, 39.75) for j in range(-2, 8)]
     parts = [throat(False), *jaws(gap)]
     for side in (-1, 1):
         parts.extend(post(side*29, PCB_Y+dy) for dy in (-11.5, 11.5))
@@ -344,9 +337,7 @@ def build(path, gap, ease):
     def add(shape, name, color):
         assembly.add(shape, name=name, color=cq.Color(*colors[color]))
 
-    outer, inner, dot = mark()
-    artwork = {**underside(), "Lid-emerald": [*grille_frame(), outer],
-               "Lid-white": [*legend(), inner], "Lid-lime": [dot]}
+    artwork = {**underside(), **logo()}
     for name, shapes in artwork.items():
         group = cq.Compound.makeCompound(shapes)
         export(group, name, path, False)
@@ -358,7 +349,7 @@ def build(path, gap, ease):
         if abs(shell.Volume()+sum(v.Volume() for v in pieces)-s.Volume()) > 0.001:
             raise ValueError(f"Overlapping or unseated inlay on {part}")
         export(shell, part, path)
-        add(shell, part, "black")
+        add(shell, part, "emerald")
         return shell
     raw_tray, raw_cap = base(ease, gap), cap()
     coupon(raw_tray, raw_cap, path)
@@ -375,7 +366,7 @@ def build(path, gap, ease):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, default=Path(__file__).parent / "models")
+    p.add_argument("--out", type=Path, default=Path(__file__).parent / "silk/models")
     p.add_argument("--gap", type=float, default=2.05, help="Unloaded width between jaws in mm")
     p.add_argument("--ease", type=float, default=0, help="Reduce snap projection in mm")
     args = p.parse_args()

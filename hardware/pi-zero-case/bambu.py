@@ -12,10 +12,12 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent / "silk"
 COLORS = ["#009F70", "#FAF6EE", "#DAE733", "#222326"]
 DEFAULT = Path("/Applications/BambuStudio.app/Contents")
 NAMES = {1: "Foothold - tray and face down lid"}
+# Studio's saved name for the Smooth PEI / High Temp option.
+PLATES = {"textured": "Textured PEI Plate", "smooth": "High Temp Plate"}
 
 
 def resolved(directory, name):
@@ -41,7 +43,7 @@ def invoke(app, wd, args):
         raise RuntimeError((proc.stdout + proc.stderr)[-2200:])
 
 
-def preset(paths, wd, nozzle, color):
+def preset(paths, wd, nozzle, ncolors, plate):
     app, root = paths
     fine = nozzle == "0.2"
     suffix = " 0.2 nozzle" if fine else ""
@@ -58,10 +60,10 @@ def preset(paths, wd, nozzle, color):
         "top_shell_layers": "8" if fine else "5",
         "sparse_infill_density": "20%", "sparse_infill_pattern": "gyroid",
         "outer_wall_speed": "40", "enable_support": "0", "brim_type": "no_brim",
-        "enable_prime_tower": "1" if color else "0", "prime_tower_width": "32",
+        "enable_prime_tower": "1" if ncolors > 1 else "0", "prime_tower_width": "32",
     })
     filaments = []
-    for i in ([1, 2, 3, 4] if color else [4]):
+    for i in range(1, ncolors + 1):
         # Bambu doesn't ship a Generic Silk preset for 0.2. Use its A1M
         # Generic PLA baseline at that diameter, including its 1.6 mm³/s cap.
         kind = "Generic PLA Silk" if not fine and i in (1, 2) else "Generic PLA"
@@ -76,18 +78,20 @@ def preset(paths, wd, nozzle, color):
                      str(HERE / "models/Base.stl")])
     with ZipFile(wd / "template.3mf") as z:
         settings = json.loads(z.read("Metadata/project_settings.config"))
-    settings["filament_colour"] = COLORS if color else [COLORS[-1]]
+    settings["filament_colour"] = COLORS[:ncolors]
     settings["extruder_nozzle_diameter"] = [nozzle]
     settings["filament_map"] = ["1"] * len(filaments)
     settings["filament_map_2"] = ["1"] * len(filaments)
-    settings["curr_bed_type"] = "Textured PEI Plate"
-    settings["enable_prime_tower"] = "1" if color else "0"
+    settings["curr_bed_type"] = PLATES[plate]
+    settings["enable_prime_tower"] = "1" if ncolors > 1 else "0"
     settings["wipe_tower_x"] = ["16"]
     settings["wipe_tower_y"] = ["118"]
-    if color:
-        settings["flush_volumes_matrix"] = list(map(str, (0, 560, 365, 180, 265, 0, 260, 165,
-                                                            305, 405, 0, 165, 435, 650, 515, 0)))
-        settings["flush_volumes_vector"] = ["140"] * 8
+    if ncolors > 1:
+        flush = [[0, 560, 365, 180], [265, 0, 260, 165],
+                 [305, 405, 0, 165], [435, 650, 515, 0]]
+        settings["flush_volumes_matrix"] = [
+            str(v) for row in flush[:ncolors] for v in row[:ncolors]]
+        settings["flush_volumes_vector"] = ["140"] * (2*ncolors)
     overrides = ("wall_loops;bottom_shell_layers;top_shell_layers;sparse_infill_density;"
                  "sparse_infill_pattern;outer_wall_speed;enable_support;brim_type;"
                  "enable_prime_tower;prime_tower_width")
@@ -127,7 +131,7 @@ def meta(node, key, value):
     ET.SubElement(node, "metadata", key=str(key), value=str(value))
 
 
-def project(wd, color, profile):
+def project(wd, ncolors, profile):
     model = ET.Element("model", unit="millimeter",
                        xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02")
     model.set("xmlns:BambuStudio", "http://schemas.bambulab.com/package/2021")
@@ -140,12 +144,16 @@ def project(wd, color, profile):
     config = ET.Element("config")
     placements = []
     def pieces_for(name):
-        if not color:
-            return [(name, 1)]
-        return [(name, 4), (name+"-emerald", 1), (name+"-white", 2), (name+"-lime", 3)]
-    # The shell depths fit across X. Keep a separate band at the back
-    # of the bed for the four-colour prime tower.
-    y = 62 if color else 90
+        parts = [(name, 1)]
+        if ncolors > 1:
+            parts.extend([(name+"-white", 2), (name+"-lime", 3)])
+            if name == "Base":
+                # Use white for the inner chevrons and rails on the trio.
+                parts.append(("Base-black", 4 if ncolors == 4 else 2))
+        return parts
+
+    # The shell depths fit across X. Reserve the back for the prime tower.
+    y = 62 if ncolors > 1 else 90
     pieces = [(1, 46, y, "Base - clips up", pieces_for("Base")),
               (1, 134, y, "Lid - grille down", pieces_for("Lid"))]
     num = 0
@@ -198,33 +206,38 @@ def project(wd, color, profile):
         z.writestr("Metadata/project_settings.config", json.dumps(profile))
 
 
-def create(paths, wd, nozzle, color):
-    project(wd, color, preset(paths, wd, nozzle, color))
+def create(paths, wd, nozzle, ncolors, plate):
+    project(wd, ncolors, preset(paths, wd, nozzle, ncolors, plate))
     invoke(paths[0], wd, ["--orient", "0", "--arrange", "0", "--export-3mf",
                           "project.3mf", str(wd / "source.3mf")])
     return wd / "project.3mf"
 
 
-
-def inspect_3mf(file, nozzle, color):
+def inspect_3mf(file, nozzle, ncolors, plate):
     with ZipFile(file) as z:
         assert z.testzip() is None
         assert not any(n.endswith(".gcode") for n in z.namelist())
         cfg = json.loads(z.read("Metadata/project_settings.config"))
+        assert cfg["curr_bed_type"] == PLATES[plate]
         assert cfg["printer_model"] == "Bambu Lab A1 mini"
         assert cfg["printer_variant"] == nozzle and cfg["nozzle_diameter"] == [nozzle]
         assert float(cfg["initial_layer_print_height"]) == float(nozzle)/2
-        assert cfg["filament_colour"] == (COLORS if color else [COLORS[-1]])
+        assert cfg["filament_colour"] == COLORS[:ncolors]
+        for i, profile in enumerate(cfg["filament_settings_id"]):
+            assert ("Silk" in profile) == (nozzle == "0.4" and i < 2)
         assert cfg["enable_support"] == "0"
         assert cfg["wall_loops"] == ("6" if nozzle == "0.2" else "4")
         placements = ET.fromstring(z.read("Metadata/model_settings.config"))
         assert len(placements.findall("plate")) == 1
         assert len(placements.findall("plate/model_instance")) == 2
         assert len(placements.findall("object")) == 2
-        for obj in placements.findall("object"):
-            if color:
+        for name, obj in zip(("Base", "Lid"), placements.findall("object")):
+            if ncolors > 1:
+                expected = ["1", "2", "3"]
+                if name == "Base":
+                    expected.append("4" if ncolors == 4 else "2")
                 assert [p.attrib["value"] for p in
-                        obj.findall('part/metadata[@key="extruder"]')] == ["4", "1", "2", "3"]
+                        obj.findall('part/metadata[@key="extruder"]')] == expected
             else:
                 assert len(obj.findall("part")) == 1
             for stat in obj.findall("part/mesh_stat"):
@@ -234,7 +247,7 @@ def inspect_3mf(file, nozzle, color):
             assert not any(tag in data for tag in [b"/Users/", b"/private/", b"/Volumes/"])
 
 
-def slice_test(app, wd, path, nozzle, color):
+def slice_test(app, wd, path, nozzle, ncolors, bed):
     invoke(app, wd, ["--orient", "0", "--arrange", "0", "--slice", "0",
                      "--export-3mf", "proof.3mf", str(path)])
     report = json.loads((wd / "result.json").read_text())
@@ -242,21 +255,23 @@ def slice_test(app, wd, path, nozzle, color):
     plate = report["sliced_plates"][0]
     assert len(plate["objects"]) == 2
     with ZipFile(wd / "proof.3mf") as proof:
+        gcode = proof.read("Metadata/plate_1.gcode")
+        assert ("; curr_bed_type = " + PLATES[bed]).encode() in gcode
         root = ET.fromstring(proof.read("Metadata/slice_info.config"))
         counts = {v.get("key"): v.get("value") for v in root.findall("plate/metadata")}
         assert counts["outside"] == counts["support_used"] == "false"
         assert counts["nozzle_diameters"] == nozzle
         ids = [p.get("id") for p in root.findall("plate/filament")]
-        assert sorted(ids) == (["1", "2", "3", "4"] if color else ["1"])
+        assert sorted(ids) == [str(i+1) for i in range(ncolors)]
         boxes = json.loads(proof.read("Metadata/plate_1.json"))["bbox_objects"]
-        assert len(boxes) == (3 if color else 2)
+        assert len(boxes) == (3 if ncolors > 1 else 2)
         for i, a in enumerate(boxes):
             x, y, X, Y = a["bbox"]
             assert 0 < x < X < 180 and 0 < y < Y < 180
             for b in boxes[i+1:]:
                 u, v, U, V = b["bbox"]
                 assert X < u or U < x or Y < v or V < y
-        if color:
+        if ncolors > 1:
             assert any(b["name"] == "wipe_tower" for b in boxes)
         assert not [w.attrib for w in root.findall("plate/warning")
                     if w.get("msg") != "not_support_traditional_timelapse"]
@@ -268,17 +283,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, default=DEFAULT / "MacOS/BambuStudio")
     parser.add_argument("--profiles", type=Path, default=DEFAULT / "Resources/profiles/BBL")
+    parser.add_argument("--plate", choices=PLATES, help="Build only this plate type")
     parser.add_argument("--out", type=Path, default=HERE / "prints")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     paths = args.app.resolve(), args.profiles.resolve()
-    for nozzle in ["0.2", "0.4"]:
-        for color in [True, False]:
-            outfile = args.out / f"Foothold-{'AMS' if color else 'Mono'}-{nozzle}.3mf"
-            with tempfile.TemporaryDirectory(prefix="foothold-slice-") as tmp:
-                wd = Path(tmp)
-                project_file = create(paths, wd, nozzle, color)
-                inspect_3mf(project_file, nozzle, color)
-                sec, grams, swaps = slice_test(paths[0], wd, project_file, nozzle, color)
-                outfile.write_bytes(project_file.read_bytes())
-                print(f"{outfile.name}  {sec}s  {grams:.2f}g  {swaps} changes", flush=True)
+    for plate in ([args.plate] if args.plate else PLATES):
+        for nozzle in ["0.2", "0.4"]:
+            for ncolors, label in [(3, "Trio"), (4, "AMS"), (1, "Mono")]:
+                out = args.out / f"Foothold-Silk-{plate.title()}-{label}-{nozzle}.3mf"
+                with tempfile.TemporaryDirectory(prefix="foothold-slice-") as tmp:
+                    wd = Path(tmp)
+                    file = create(paths, wd, nozzle, ncolors, plate)
+                    inspect_3mf(file, nozzle, ncolors, plate)
+                    stats = slice_test(paths[0], wd, file, nozzle, ncolors, plate)
+                    sec, grams, swaps = stats
+                    out.write_bytes(file.read_bytes())
+                    print(f"{out.name}  {sec}s  {grams:.2f}g  {swaps} changes", flush=True)

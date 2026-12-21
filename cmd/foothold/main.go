@@ -22,14 +22,16 @@ import (
 
 const usage = `Foothold · private services between households
 
-  foothold provision --name bob --out ~/foothold-bob --jellyfin 192.168.20.10 --country US --boot /Volumes/bootfs --reserve 1883,2283 [--apply]
-  foothold grant   --owner ~/foothold-bob/owner.json --ports 1883,2283 [--apply]
-  foothold revoke  --owner ~/foothold-bob/owner.json --ports 1883 [--apply]
-  foothold catalog --owner ~/foothold-bob/owner.json
-  foothold write   --kit ~/foothold-bob --boot /Volumes/bootfs [--apply]
+Run these examples from a private directory outside Git.
+
+  foothold provision --name bob --jellyfin 192.168.20.10 --country US --boot /Volumes/bootfs --reserve 1883,2283 [--apply]
+  foothold grant   --owner bob/owner.json --ports 1883,2283 [--apply]
+  foothold revoke  --owner bob/owner.json --ports 1883 [--apply]
+  foothold catalog --owner bob/owner.json
+  foothold write   --kit bob --boot /Volumes/bootfs [--apply]
 
   foothold unifi   --console https://gateway.example.org [--ca local.pem]
-  foothold verify  --kit ~/foothold-bob
+  foothold verify  --kit bob
   foothold verify  --peer ~/client.conf --jellyfin 192.168.20.10
   foothold prepare --peer ~/client.conf --jellyfin 192.168.20.10 --country US [--arch armv6|arm64] --out ~/foothold-kit
   foothold prepare --peer ~/client.conf --web 192.168.20.10:8000 --web-host recipes.example.org --web-name Recipes --country US --out ~/foothold-kit

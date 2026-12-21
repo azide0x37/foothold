@@ -49,6 +49,8 @@ Open [the setup preview](http://127.0.0.1:8787/) and enter invented details. Try
 | Bob | Trusted 2.4 GHz WPA2 Personal Wi-Fi and private IPv4 DHCP. The TV and Pi must be able to reach each other on the same subnet. A dual-band network can work. |
 | Pi | A fresh microSD card and reliable power. Prefer a Zero 2 W for CPU headroom. [Both models](https://www.raspberrypi.com/documentation/computers/zero.html) have a single 2.4 GHz radio. |
 
+For a headerless Zero W or Zero 2 W, [print the snap-fit case](hardware/pi-zero-case/README.md) with a captive power lead and passive vents.
+
 Read [Before applying](docs/automation.md#before-applying) first. The walkthrough uses a dedicated server and a fresh card. If you already have a client profile, see [offline setup](docs/automation.md#offline-setup).
 
 ### 1. Authenticate on Alice’s computer

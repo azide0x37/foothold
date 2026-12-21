@@ -244,12 +244,19 @@ def base(ease, gap):
     return unite(remove(body, tools), parts)
 
 
-def cap():
+def cap(*, side_ticks=0, depth_ticks=0):
+    """Each tick removes 0.10 mm of total play, split across opposite faces."""
+    if side_ticks not in (0, 1, 2) or depth_ticks not in (0, 1, 2):
+        raise ValueError("Use 0 to 2 ticks per axis")
+    ix = 2.72 - 0.05*side_ticks
+    iy = 2.72 - 0.05*depth_ticks
     outside = (rounded(0, SPLIT, H).edges(">Z").chamfer(1.65)
                .edges("<Z").chamfer(0.45).val())
     body = drill_shell(outside.cut(rounded(WALL, SPLIT-1, DECK).val()))
-    # Locating lip stands off 0.32 all around, clear of clips and grip.
-    lip = (rounded(2.72, SPLIT-1.8, DECK+0.2).edges("<Z").chamfer(0.55).val()
+    # Only the lip grows. Keep its inner face, catch sockets and cable path.
+    # Match the tighter corner clearance, with a tangent arc at each flat.
+    lip = (roundbox(W-2*ix, D-2*iy, R-max(ix, iy), SPLIT-1.8, DECK+0.2)
+           .edges("<Z").chamfer(0.55).val()
            .cut(rounded(4.12, SPLIT-2.0, DECK+0.5).val()))
     cuts = [box(21, 10, 12, PWR, 38, 10)]
     keys = []

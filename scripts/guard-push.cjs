@@ -12,6 +12,11 @@ const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], 
 });
 const text = (...args) => git(...args).toString('utf8').trim();
 const reviewed = new Map([
+  // Fitted three-color plate, raised marks and unmarked shells.
+  ['hardware/pi-zero-case/v3/Foothold-Embossed.stl', 'f257db159ff2f0aa2f40d66000b537609a2e894c87398b6b751c4cd2ecadafe7'],
+  ['hardware/pi-zero-case/v3/Foothold-Plain-Bottom.stl', '6a01156c553aef720b0d0ad537e031d9caaf0d525fb66d95bb57ff4a6b382b70'],
+  ['hardware/pi-zero-case/v3/Foothold-Plain-Top.stl', 'd310eb3aa843e9b8df0cba8001e4ca7bee59223b26f7af73d1d8fee6358dc279'],
+  ['hardware/pi-zero-case/v3/Foothold-Trio-A1-mini-0.4.3mf', 'eb4c093a79695ed4fde88bc574d37f2142d9c7266a3361287510076462a100cf'],
   // CAD renders and loopback phone screens with synthetic network names.
   ['docs/foothold-case.jpg', '3d747dd4fb76de200494f16080736daeb752ada2c2eafbe734a246f6348fce15'],
   ['docs/screens/handoff.png', '77c95a2c643c03dac9dd7ce9d3619066038d0f783902ce7373677b6a0147ef19'],

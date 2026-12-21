@@ -29,6 +29,9 @@ func CheckBoot(root string) error {
 	if err != nil || !st.IsDir() || !filepath.IsAbs(root) || filepath.Clean(root) == "/" {
 		return errors.New("--boot must be the absolute path of a mounted Raspberry Pi OS boot partition")
 	}
+	if err := checkPrivateDir(filepath.Clean(root)); err != nil {
+		return err
+	}
 	for _, name := range []string{"config.txt", "cmdline.txt", "meta-data", "network-config", "user-data"} {
 		if err := regular(filepath.Join(root, name)); err != nil {
 			return err
@@ -111,6 +114,9 @@ func CheckReady(kit string) error {
 // Install commits user-data last. Before the final rename, no partial copy
 // can execute on boot. The original is kept only in the private operator kit.
 func Install(kit, root string) (err error) {
+	if err = checkPrivateDir(filepath.Clean(kit)); err != nil {
+		return err
+	}
 	if err = CheckReady(kit); err != nil {
 		return err
 	}

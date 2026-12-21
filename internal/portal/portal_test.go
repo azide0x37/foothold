@@ -28,7 +28,7 @@ func TestNetworkPicker(t *testing.T) {
 		{"", "", ""},
 	} {
 		joined := make(chan WiFi, 1)
-		h := New(Options{Host: "10.77.0.1", ID: "calm-fox", WebApp: "Paperless-ngx", Networks: []string{"Home", name}, Joined: joined})
+		h := New(Options{Host: "10.77.0.1", ID: "calm-fox", WebApp: "Recipes", Networks: []string{"Home", name}, Joined: joined})
 		get := httptest.NewRecorder()
 		h.ServeHTTP(get, httptest.NewRequest("GET", urlBase+"/", nil))
 		body := get.Body.String()
@@ -123,11 +123,11 @@ func TestAdditionalServicesRequireAgreement(t *testing.T) {
 
 func TestWebOnlyConsentAndHandoff(t *testing.T) {
 	joined := make(chan WiFi, 1)
-	h := New(Options{Host: "10.77.0.1", ID: "calm-fox", WebApp: "Paperless-ngx", Services: "Accessible on port 8000.", Joined: joined})
+	h := New(Options{Host: "10.77.0.1", ID: "calm-fox", WebApp: "Recipes", Services: "Accessible on port 8000.", Joined: joined})
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "http://10.77.0.1/", nil))
 	check := func(body string) {
-		if strings.Contains(body, "Jellyfin") || strings.Contains(body, "your TV") || !strings.Contains(body, "Paperless-ngx") {
+		if strings.Contains(body, "Jellyfin") || strings.Contains(body, "your TV") || !strings.Contains(body, "Recipes") {
 			t.Fatal("wrong instructions for a web-only kit")
 		}
 	}

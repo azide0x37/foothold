@@ -110,7 +110,7 @@ func TestExclusiveWebOrigin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	app := WebApp{Port: 8000, Host: "docs.example.org", Name: "Paperless-ngx"}
+	app := WebApp{Port: 8000, Host: "recipes.example.org", Name: "Recipes"}
 	tunnel.Web = &app
 	if err := tunnel.Validate(); err != nil || tunnel.Port() != 8000 {
 		t.Fatal("invalid web app", err)
@@ -119,7 +119,7 @@ func TestExclusiveWebOrigin(t *testing.T) {
 	if tunnel.Validate() == nil {
 		t.Fatal("permitted additional service host")
 	}
-	for _, host := range []string{"", "docs.example.org:8000", "https://example.org", "docs.example.org\r\nBad: value", "../file", "alice@docs.example.org"} {
+	for _, host := range []string{"", "recipes.example.org:8000", "https://example.org", "recipes.example.org\r\nBad: value", "../file", "alice@recipes.example.org"} {
 		bad := app
 		bad.Host = host
 		if bad.Validate() == nil {

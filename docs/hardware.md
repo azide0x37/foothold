@@ -7,7 +7,7 @@ Record Pi model, image date and architecture, power supply, UniFi Network and ga
 | Check | Expected observation |
 | --- | --- |
 | Console and disk | Compare the preview to a dedicated test site. Check both directions on every zone pair. Confirm unrelated rules retain their order. Record card reader identity, safe ejection and the outcome of Imager verification. |
-| Outside-network check | With the Pi off, `foothold verify --kit bob` reaches the expected server and the live catalog when configured. Confirm the gateway denies other destinations with isolated lab services and firewall logs. |
+| Outside-network check | With the Pi off, `foothold verify --kit ~/foothold-bob` reaches the expected server and the live catalog when configured. Confirm the gateway denies other destinations with isolated lab services and firewall logs. |
 | Fresh boot | A unique WPA2 SSID matching the printed card appears without known Wi-Fi or an Ethernet cable. No download is required. |
 | Phone | The large code joins the setup AP. The phone receives a 10.77.0.x lease. Captive HTTP opens setup or `http://10.77.0.1/` works manually. |
 | Network picker | Check that the expected 2.4 GHz WPA2 Personal network appears once despite multiple access points. Check a name with punctuation. Select **Other network…** to type a name. Try a Wi-Fi QR for a listed network. Confirm that the list refreshes after a failed join and the phone stays connected while using the form. |

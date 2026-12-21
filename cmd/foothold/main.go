@@ -22,22 +22,22 @@ import (
 
 const usage = `Foothold · private services between households
 
-  foothold provision --name bob --jellyfin 192.168.20.10 --country US --boot /Volumes/bootfs --reserve 1883,2283 [--apply]
-  foothold grant   --owner bob/owner.json --ports 1883,2283 [--apply]
-  foothold revoke  --owner bob/owner.json --ports 1883 [--apply]
-  foothold catalog --owner bob/owner.json
-  foothold write   --kit bob --boot /Volumes/bootfs [--apply]
+  foothold provision --name bob --out ~/foothold-bob --jellyfin 192.168.20.10 --country US --boot /Volumes/bootfs --reserve 1883,2283 [--apply]
+  foothold grant   --owner ~/foothold-bob/owner.json --ports 1883,2283 [--apply]
+  foothold revoke  --owner ~/foothold-bob/owner.json --ports 1883 [--apply]
+  foothold catalog --owner ~/foothold-bob/owner.json
+  foothold write   --kit ~/foothold-bob --boot /Volumes/bootfs [--apply]
 
   foothold unifi   --console https://gateway.example.org [--ca local.pem]
-  foothold verify  --kit bob
-  foothold verify  --peer client.conf --jellyfin 192.168.20.10
-  foothold prepare --peer client.conf --jellyfin 192.168.20.10 --country US [--arch armv6|arm64] [--out kit]
-  foothold prepare --peer client.conf --web 192.168.20.10:8000 --web-host docs.example.org --web-name Paperless-ngx --country US
+  foothold verify  --kit ~/foothold-bob
+  foothold verify  --peer ~/client.conf --jellyfin 192.168.20.10
+  foothold prepare --peer ~/client.conf --jellyfin 192.168.20.10 --country US [--arch armv6|arm64] --out ~/foothold-kit
+  foothold prepare --peer ~/client.conf --web 192.168.20.10:8000 --web-host recipes.example.org --web-name Recipes --country US --out ~/foothold-kit
   foothold preview [--port 8787] [--services | --home]
 
 Set UNIFI_CONSOLE and either UNIFI_API_KEY or UNIFI_API_KEY_FILE. Use UNIFI_CA for a private CA.
 Provision, grant, revoke and write are previews unless you specify --apply.
-Use prepare for offline imports. Keep owner files, images and kits private.
+Use prepare for offline imports. Choose a private output path outside Git.
 `
 
 func main() {
@@ -155,10 +155,15 @@ func run(args []string) error {
 		if args[0] == "prepare" {
 			f.StringVar(&country, "country", "", "two-letter country code at the viewing home")
 			f.StringVar(&arch, "arch", "armv6", "armv6 for 32-bit Pi OS or arm64 for 64-bit Pi OS")
-			f.StringVar(&out, "out", "kit", "new private output directory")
+			f.StringVar(&out, "out", "kit", "new private output directory outside Git")
 		}
 		if err := parse(); err != nil {
 			return err
+		}
+		if args[0] == "prepare" {
+			if err := kit.CheckOutput(out); err != nil {
+				return err
+			}
 		}
 		var t config.Tunnel
 		if prepared != "" {

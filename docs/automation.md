@@ -28,32 +28,32 @@ For unsupported peer creation, export a **new, unused** IPv4 client on that serv
 
 ## One web app
 
-For a dedicated HTTP service such as Paperless-ngx, create an IPv4 client on UniFi and restrict it to the service IP and TCP port. Allow return traffic and block other destinations before enabling the peer. Include only that IP as a /32 in the client profile. This offline workflow leaves gateway policy to the operator.
+For a dedicated HTTP service, create an IPv4 client on UniFi and restrict it to the service IP and TCP port. Allow return traffic and block other destinations before enabling the peer. Include only that IP as a /32 in the client profile. This offline workflow leaves gateway policy to the operator.
 
 ```sh
-./dist/foothold prepare --peer docs.conf --country US --arch armv6 \
-  --web 192.168.20.10:8000 --web-host docs.example.org --web-name Paperless-ngx --out kit
-./dist/foothold verify --kit kit
+./dist/foothold prepare --peer ~/recipes.conf --country US --arch armv6 \
+  --web 192.168.20.10:8000 --web-host recipes.example.org --web-name Recipes --out ~/foothold-kit
+./dist/foothold verify --kit ~/foothold-kit
 ```
 
-Use a private IPv4 address and port 1024–65535, excluding 8096. Set `--web-host` to the hostname the app already accepts. The Pi sends that HTTP Host header over WireGuard and never looks up the hostname for routing. It restricts form submissions and WebSocket upgrades to the local origin and keeps same-host redirects on the Pi. A successful check confirms an HTTP response at the root path. Test sign-in and document access separately.
+Use a private IPv4 address and port 1024–65535, excluding 8096. Set `--web-host` to the hostname the app already accepts. The Pi sends that HTTP Host header over WireGuard and never looks up the hostname for routing. It restricts form submissions and WebSocket upgrades to the local origin and keeps same-host redirects on the Pi. A successful check confirms an HTTP response at the root path. Test sign-in and the app’s main workflow separately.
 
-The Pi serves the directory on port 80 and the app on the configured port. It runs no Jellyfin listener, discovery or additional shares. The app must provide its own authentication. Only use this mode on trusted Wi-Fi. Traffic between browser and Pi is plain HTTP, including login details and documents. Apps requiring a secure browser context, HTTPS-only cookies, absolute URLs or external identity providers may need a different setup.
+The Pi serves the directory on port 80 and the app on the configured port. It runs no Jellyfin listener, discovery or additional shares. The app must provide its own authentication. Only use this mode on trusted Wi-Fi. Traffic between browser and Pi is plain HTTP, including login details and responses. Apps requiring a secure browser context, HTTPS-only cookies, absolute URLs or external identity providers may need a different setup.
 
 ## SD card options
 
-Use these options on `provision` or `write --kit bob`. Leave them off `provision` to create a private kit first. The default is a preview. All examples assume separate, trusted working directories and a fresh Raspberry Pi OS Lite Trixie image with cloud-init.
+Use these options on `provision` or `write --kit ~/foothold-bob`. Leave them off `provision` to create a private kit first. The default is a preview. All examples assume separate, trusted working directories and a fresh Raspberry Pi OS Lite Trixie image with cloud-init.
 
 | Options | Action with `--apply` |
 | --- | --- |
 | `--boot /Volumes/bootfs` | Check boot files, preserve the previous `user-data` in the kit, install four files, replace `user-data` last and check readback. Eject the volume safely. |
-| `--image /path/to/lite.img` | Copy the uncompressed MBR image, modify its first FAT partition with [mtools](https://www.gnu.org/software/mtools/) and verify each file. The result is `bob/foothold.img`. The source is unchanged. |
+| `--image /path/to/lite.img` | Copy the uncompressed MBR image, modify its first FAT partition with [mtools](https://www.gnu.org/software/mtools/) and verify each file. The result is `~/foothold-bob/foothold.img`. The source is unchanged. |
 | `--image /path/to/lite.img --erase-disk /dev/diskN` | Also **erase the selected whole removable disk** on macOS with [Raspberry Pi Imager](https://github.com/raspberrypi/rpi-imager/blob/main/doc/man/rpi-imager.1). |
 
 For a single command on macOS, install mtools and Raspberry Pi Imager in Applications. Verify the downloaded OS checksum against the publisher. Use `diskutil list external physical` to identify the SD card, substitute its actual identifier for `/dev/diskN` and check the preview. Adding `--apply` authorizes complete erasure of that target. Do not swap cards while the command is running.
 
 ```sh
-./dist/foothold provision --name bob --country US \
+./dist/foothold provision --name bob --out ~/foothold-bob --country US \
   --jellyfin 192.168.20.10 --reserve 1883,2283 \
   --image /path/to/lite.img --erase-disk /dev/diskN
 ```
@@ -67,8 +67,8 @@ WireGuard selects the peer and destination IPs. UniFi decides which TCP ports ca
 To target a different host, include its explicit address at provisioning. For example, `--reserve 192.168.20.11:1883,2283` pins TCP 1883 to .11 and 2283 to the Jellyfin server. All targets must be in the selected service zone.
 
 ```sh
-./dist/foothold grant --owner bob/owner.json --host 192.168.20.11 --ports 1883 --apply
-./dist/foothold grant --owner bob/owner.json --ports 2283 --apply
+./dist/foothold grant --owner ~/foothold-bob/owner.json --host 192.168.20.11 --ports 1883 --apply
+./dist/foothold grant --owner ~/foothold-bob/owner.json --ports 2283 --apply
 ```
 
 Each command updates a single host’s policy, verifies its contents and preserves other active ports. `revoke` accepts the same flags. A policy with no remaining ports is disabled. The last port values may still appear in that disabled rule.
@@ -80,7 +80,7 @@ For manual changes, find **Foothold bob to <address>** in the zone firewall. Edi
 If you expect to add different ports over time, put a small read-only publisher on an always-on machine at Alice’s home. The following example puts it on the Jellyfin server. The service must bind this private address, reach the console over HTTPS and see Bob’s actual WireGuard source IP. Do not use source NAT or an HTTP reverse proxy in front of it. Allow the catalog TCP port on the host firewall from Bob’s dedicated tunnel address only.
 
 ```sh
-./dist/foothold provision --name bob --country US --jellyfin 192.168.20.10 \
+./dist/foothold provision --name bob --out ~/foothold-bob --country US --jellyfin 192.168.20.10 \
   --catalog 192.168.20.10:9477 --boot /Volumes/bootfs --apply
 ```
 
@@ -100,7 +100,7 @@ For systemd, install the matching `dist/foothold-linux-amd64` or `dist/foothold-
 | `/etc/foothold/bob.key` | Read-only UniFi key |
 | `/etc/foothold/bob.env` | `UNIFI_CONSOLE=https://gateway.example.org` and optionally `UNIFI_CA=/path/to/readable/public-ca.pem` on a separate line |
 
-Run `systemctl daemon-reload` and `systemctl enable --now foothold-catalog@bob.service`. With Bob’s Pi off, `foothold verify --kit bob` on Alice’s prepared laptop outside her LAN checks both Jellyfin and the signed catalog. Never test with a second copy of a running peer.
+Run `systemctl daemon-reload` and `systemctl enable --now foothold-catalog@bob.service`. With Bob’s Pi off, `foothold verify --kit ~/foothold-bob` on Alice’s prepared laptop outside her LAN checks both Jellyfin and the signed catalog. Never test with a second copy of a running peer.
 
 The Pi requests a fresh signed list every 30 seconds through WireGuard. The publisher checks the source address and reads the named destination rules. The Pi validates the signature, request challenge, pinned hosts and unique ports. A withdrawal closes the listener and its open streams on the next update. An unavailable or invalid reply pauses extra services after the next poll and its timeout of up to 15 seconds. Jellyfin has a separate path. The publisher can be stopped to suspend live extras, but the gateway is the enforcement point for a device with a copied key.
 
@@ -123,11 +123,11 @@ The default entries use these conventions. Override a port’s label if your ser
 For custom services, repeat `--service 'PORT=PROTOCOL:Display name'` on `provision`. Use `http` or `https` for a browser link and `tcp` for a copy button. Only the Pi’s own host and port are used. HTTPS requires the service certificate to match the name used by Bob.
 
 ```sh
-./dist/foothold provision --name bob --country US --jellyfin 192.168.20.10 \
+./dist/foothold provision --name bob --out ~/foothold-bob --country US --jellyfin 192.168.20.10 \
   --allow 3000,1883 --service '3000=http:Family recipes' --service '1883=tcp:Home sensors'
 ```
 
-Adding a label alone never grants access. On a fixed card the corresponding port must also be allowed or reserved. For live cards you can label a new port later by running the publisher with `foothold catalog --owner bob/owner.json --service '3000=http:Family recipes'`. Keep that option on the publisher command for future restarts. The publisher signs only labels for active ports. Older publishers and clients continue to exchange port lists.
+Adding a label alone never grants access. On a fixed card the corresponding port must also be allowed or reserved. For live cards you can label a new port later by running the publisher with `foothold catalog --owner ~/foothold-bob/owner.json --service '3000=http:Family recipes'`. Keep that option on the publisher command for future restarts. The publisher signs only labels for active ports. Older publishers and clients continue to exchange port lists.
 
 The browser refreshes every 15 seconds while visible. The Pi updates its local snapshot every 30 seconds. Live mode shows the latest signed grants with working local listeners, even if an upstream application is briefly down. Fixed mode has no live policy feed. When somebody opens the page, it checks only prepared, bound destinations through WireGuard, once per snapshot. It opens and closes a TCP connection without sending application data. Blocked or unreachable destinations are hidden. Apps still handle sign-in. Jellyfin uses its existing health check in both modes.
 
@@ -135,7 +135,7 @@ The browser refreshes every 15 seconds while visible. The Pi updates its local s
 
 - Foothold installs peer-specific IPv4 blocks in both directions across the current zone inventory, then adds exact TCP allows ahead of the blocks. It rechecks policy contents and ordering before creating a new peer and again afterward. Inspect effective traffic and logs before handoff. Recheck isolation whenever you change zones or controller versions.
 - A controller error triggers best-effort rollback. The private `owner.json` records progress. When the peer’s existence is uncertain or an imported peer may still be active, restrictions can remain. Check the peer name, address and public key plus every named policy before a retry. Never use a kit that stopped before `ready`.
-- A card error after gateway verification leaves the kit intact. Retry `./dist/foothold write --kit bob --boot /Volumes/bootfs --apply` on a fresh volume. For a completed image and failed flash, use Imager on that private image. Avoid duplicate active copies.
+- A card error after gateway verification leaves the kit intact. Retry `./dist/foothold write --kit ~/foothold-bob --boot /Volumes/bootfs --apply` on a fresh volume. For a completed image and failed flash, use Imager on that private image. Avoid duplicate active copies.
 - To retire a household, revoke its client on UniFi first and confirm its traffic stops. Stop the publisher, remove that household’s specific allow rules, then its blocks. Keep the address unused until cleanup is complete. Wipe or securely retain copies of the kit and card. For a missing card, rotate any exposed credentials.
 
 ## Offline setup
@@ -145,8 +145,8 @@ If the firewall API is unavailable, create a dedicated WireGuard peer and restri
 ```sh
 ./dist/foothold verify --peer ~/Downloads/bob.conf --jellyfin 192.168.20.10
 ./dist/foothold prepare --peer ~/Downloads/bob.conf --jellyfin 192.168.20.10 \
-  --country US --out kit
-./dist/foothold write --kit kit --boot /Volumes/bootfs --apply
+  --country US --out ~/foothold-kit
+./dist/foothold write --kit ~/foothold-kit --boot /Volumes/bootfs --apply
 ```
 
-`prepare` is offline and Jellyfin-only. The separate `verify` command uses the tunnel. Print `kit/card.html` privately. The [phone and TV instructions](../README.md#at-bobs-tv) are the same.
+`prepare` works offline with either Jellyfin or [one HTTP app](#one-web-app). The separate `verify` command uses the tunnel. Print `~/foothold-kit/card.html` privately. The [phone and TV instructions](../README.md#at-bobs-tv) are the same.

@@ -50,7 +50,7 @@ func TestWebOnlyCard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.WebApp = "Paperless-ngx"
+	s.WebApp = "Recipes"
 	html, err := card(s)
 	if err != nil || !bytes.Contains(html, []byte(s.WebApp)) || bytes.Contains(html, []byte("Jellyfin")) || bytes.Contains(html, []byte(" TV")) || !bytes.Contains(html, []byte(s.HomeURL())) {
 		t.Fatal("wrong web-only setup card")

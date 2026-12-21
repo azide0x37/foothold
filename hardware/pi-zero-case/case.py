@@ -197,10 +197,12 @@ def jaws(gap):
     # The far end of each jaw is free. Print upright as part of the tray.
     for side in (-1, 1):
         u = gap/2
-        outside = u+1.75
+        # Add 0.50 mm to the outside along the entire leaf, including
+        # its root and flared tip. Keep the tested cable surfaces fixed.
+        outside = u+2.25
         profile = [(u+0.75, 1.8), (outside+0.8, 1.8), (outside+0.8, 2.0),
-                   (outside, 2.8), (outside, 13.95), (u+2.70, 15.9),
-                   (u+2.70, 16.5), (u+1.70, 16.5), (u, 13.95),
+                   (outside, 2.8), (outside, 13.95), (outside+0.95, 15.9),
+                   (outside+0.95, 16.5), (u+1.70, 16.5), (u, 13.95),
                    (u, 12.45), (u+0.75, 10.80)]
         leaf = prism([(PWR+side*x, z) for x, z in profile], 34.90, 5.6)
         # Round the four transitions that could contact the cable.
@@ -366,7 +368,7 @@ def build(path, gap, ease):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, default=Path(__file__).parent / "silk/models")
+    p.add_argument("--out", type=Path, default=Path(__file__).parent / "silk-v2/models")
     p.add_argument("--gap", type=float, default=2.05, help="Unloaded width between jaws in mm")
     p.add_argument("--ease", type=float, default=0, help="Reduce snap projection in mm")
     args = p.parse_args()

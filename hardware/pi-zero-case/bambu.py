@@ -12,10 +12,10 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
-HERE = Path(__file__).resolve().parent / "silk"
+HERE = Path(__file__).resolve().parent / "silk-v2"
 COLORS = ["#009F70", "#FAF6EE", "#DAE733", "#222326"]
 DEFAULT = Path("/Applications/BambuStudio.app/Contents")
-NAMES = {1: "Foothold - tray and face down lid"}
+NAMES = {1: "Foothold Grip 2 - tray and face down lid"}
 # Studio's saved name for the Smooth PEI / High Temp option.
 PLATES = {"textured": "Textured PEI Plate", "smooth": "High Temp Plate"}
 
@@ -185,6 +185,8 @@ def project(wd, ncolors, profile):
         meta(plate, "plater_id", p)
         meta(plate, "plater_name", title)
         meta(plate, "locked", "false")
+        # The desktop app may restore its last global plate when opening a project.
+        meta(plate, "bed_type", profile["curr_bed_type"])
         for group, i in placements:
             if p == group:
                 placement = ET.SubElement(plate, "model_instance")
@@ -229,6 +231,7 @@ def inspect_3mf(file, nozzle, ncolors, plate):
         assert cfg["wall_loops"] == ("6" if nozzle == "0.2" else "4")
         placements = ET.fromstring(z.read("Metadata/model_settings.config"))
         assert len(placements.findall("plate")) == 1
+        assert placements.find('plate/metadata[@key="bed_type"]').get("value") == PLATES[plate]
         assert len(placements.findall("plate/model_instance")) == 2
         assert len(placements.findall("object")) == 2
         for name, obj in zip(("Base", "Lid"), placements.findall("object")):
@@ -291,7 +294,7 @@ if __name__ == "__main__":
     for plate in ([args.plate] if args.plate else PLATES):
         for nozzle in ["0.2", "0.4"]:
             for ncolors, label in [(3, "Trio"), (4, "AMS"), (1, "Mono")]:
-                out = args.out / f"Foothold-Silk-{plate.title()}-{label}-{nozzle}.3mf"
+                out = args.out / f"Foothold-Grip2-{plate.title()}-{label}-{nozzle}.3mf"
                 with tempfile.TemporaryDirectory(prefix="foothold-slice-") as tmp:
                     wd = Path(tmp)
                     file = create(paths, wd, nozzle, ncolors, plate)

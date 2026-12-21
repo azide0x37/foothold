@@ -6,7 +6,9 @@ A 92 × 82 × 22 mm snap-fit enclosure for a **headerless Raspberry Pi Zero W or
 
 The [top view](silk/views/top.jpg) shows the 64 mm wordmark and 45 rear slots. The cable exits on the far side. Both the signal icon and the rounded letters come from [the Foothold banner](../../docs/foothold.svg).
 
-**First-fit prototype.** The CAD and slices passed the checks below. Clip force, cable retention, cooling and the finish of each filament still need a physical print. Images are renders of the print meshes with an illustrative board, cable and jaw deflection.
+**Reinforced grip.** The first silk green sample fit a straight micro-USB cable. The new tray and matching sample add 0.5 mm to the outside of each finger, from the root to the flared tip. The contact faces and 2.05 mm gap are unchanged. Expect a firmer grip. Test the fit gently before closing the lid.
+
+The revised grip, case snaps and cooling still need physical verification. The renders illustrate the cable, board and jaw deflection.
 
 ## Choose a plate
 
@@ -14,12 +16,12 @@ Match the surface on your printer. Open one file **as a project** in Bambu Studi
 
 | Surface · nozzle | Three colors · AMS lite | Four colors · AMS lite | Single color |
 | --- | --- | --- | --- |
-| Smooth PEI · 0.4 mm | [3 h 01 min · 59.0 g](silk/prints/Foothold-Silk-Smooth-Trio-0.4.3mf) | [3 h 05 min · 59.7 g](silk/prints/Foothold-Silk-Smooth-AMS-0.4.3mf) | [2 h 51 min · 56.9 g](silk/prints/Foothold-Silk-Smooth-Mono-0.4.3mf) |
-| Smooth PEI · 0.2 mm | [10 h 59 min · 56.2 g](silk/prints/Foothold-Silk-Smooth-Trio-0.2.3mf) | [11 h 25 min · 58.0 g](silk/prints/Foothold-Silk-Smooth-AMS-0.2.3mf) | [10 h 07 min · 52.3 g](silk/prints/Foothold-Silk-Smooth-Mono-0.2.3mf) |
-| Textured PEI · 0.4 mm | [3 h 01 min · 59.0 g](silk/prints/Foothold-Silk-Textured-Trio-0.4.3mf) | [3 h 05 min · 59.7 g](silk/prints/Foothold-Silk-Textured-AMS-0.4.3mf) | [2 h 51 min · 56.9 g](silk/prints/Foothold-Silk-Textured-Mono-0.4.3mf) |
-| Textured PEI · 0.2 mm | [10 h 59 min · 56.2 g](silk/prints/Foothold-Silk-Textured-Trio-0.2.3mf) | [11 h 25 min · 58.0 g](silk/prints/Foothold-Silk-Textured-AMS-0.2.3mf) | [10 h 07 min · 52.3 g](silk/prints/Foothold-Silk-Textured-Mono-0.2.3mf) |
+| Smooth PEI · 0.4 mm | [3 h 01 min · 59.1 g](silk-v2/prints/Foothold-Grip2-Smooth-Trio-0.4.3mf) | [3 h 05 min · 59.8 g](silk-v2/prints/Foothold-Grip2-Smooth-AMS-0.4.3mf) | [2 h 51 min · 57.0 g](silk-v2/prints/Foothold-Grip2-Smooth-Mono-0.4.3mf) |
+| Smooth PEI · 0.2 mm | [11 h 01 min · 56.3 g](silk-v2/prints/Foothold-Grip2-Smooth-Trio-0.2.3mf) | [11 h 27 min · 58.1 g](silk-v2/prints/Foothold-Grip2-Smooth-AMS-0.2.3mf) | [10 h 08 min · 52.4 g](silk-v2/prints/Foothold-Grip2-Smooth-Mono-0.2.3mf) |
+| Textured PEI · 0.4 mm | [3 h 01 min · 59.1 g](silk-v2/prints/Foothold-Grip2-Textured-Trio-0.4.3mf) | [3 h 05 min · 59.8 g](silk-v2/prints/Foothold-Grip2-Textured-AMS-0.4.3mf) | [2 h 51 min · 57.0 g](silk-v2/prints/Foothold-Grip2-Textured-Mono-0.4.3mf) |
+| Textured PEI · 0.2 mm | [11 h 01 min · 56.3 g](silk-v2/prints/Foothold-Grip2-Textured-Trio-0.2.3mf) | [11 h 27 min · 58.1 g](silk-v2/prints/Foothold-Grip2-Textured-AMS-0.2.3mf) | [10 h 08 min · 52.4 g](silk-v2/prints/Foothold-Grip2-Textured-Mono-0.2.3mf) |
 
-For a [Bambu 3D Effect Plate](https://bambulab-eu.myshopify.com/en-at/products/bambu-3d-effect-plate), use **Smooth PEI / High Temp Plate**. For other patterned plates, follow the plate maker’s settings.
+For a [Bambu 3D Effect Plate](https://bambulab-eu.myshopify.com/en-at/products/bambu-3d-effect-plate), use **Smooth PEI / High Temp Plate**. On a smooth holographic surface, the pattern transfers to the two exterior faces. For third-party plates, follow the plate maker’s settings. Each file specifies the surface on the individual plate. Studio can show a different global default, so confirm the plate in the **Send print job** dialog.
 
 **Choose three colors for the same lid with fewer filament changes.** The two multicolor projects differ only on the underside. The three-color version prints the inner arrows and power rails in white. The four-color version uses black for those details.
 
@@ -46,9 +48,9 @@ Choose a **straight micro-USB power plug**. With the plug seated, allow up to **
 
 The target jacket diameter is **2.4–4.4 mm**. Two flexible leaves rise from the tray and grip the cord from the sides. The lid closes over a split 5.2 mm inner opening and a flared outer exit. A plug wider than the inner opening stays captive even if it comes unplugged. The grip is for ordinary handling. A hard tug can still pull the plug out of the Pi, and PLA can relax over time.
 
-![Cutaway view of the cord seated between the flexible jaws behind the plug stop](silk/views/detail.jpg)
+![Cutaway view of the cord seated between the flexible jaws behind the plug stop](silk-v2/views/detail.jpg)
 
-**Optional fit test.** The [0.4 mm green silk test project](silk/prints/Foothold-Cable-Grip-Green-04.3mf) uses the default 2.05 mm jaw gap and the Textured PEI preset. Match the plate setting to your surface before slicing. Allow about 21 minutes and 2.8 g. For another nozzle or material, slice [Cable-fit-test.stl](silk/models/Cable-fit-test.stl) with your case settings. Both versions print two short sections of the actual shells on a 40 × 14 mm footprint. These pieces stay off the main plate and are never installed.
+**Optional fit test.** The [0.4 mm green silk test project](silk-v2/prints/Foothold-Cable-Grip2-Smooth-04.3mf) uses the default 2.05 mm jaw gap and the Smooth PEI preset. Match the plate setting to your surface before slicing. Allow about 21 minutes and 2.9 g. For another surface, nozzle or material, slice [Cable-fit-test.stl](silk-v2/models/Cable-fit-test.stl) with your case settings. Both versions print two short sections of the actual shells on a 40 × 14 mm footprint. These pieces stay off the main plate and are never installed.
 
 1. Press a straight length of the unpowered cord into the flared jaws on the taller piece.
 2. Turn the shorter piece over and line up the two half-round openings. Hold the halves together by hand. The test section omits the case latches.
@@ -56,7 +58,7 @@ The target jacket diameter is **2.4–4.4 mm**. Two flexible leaves rise from th
 
 ## Install the Pi
 
-![Tray with a headerless board clipped over all four mounting posts, microSD at right and power cord at back](silk/views/inside.jpg)
+![Tray with a headerless board clipped over all four mounting posts, microSD at right and power cord at back](silk-v2/views/inside.jpg)
 
 1. With power disconnected, insert the microSD card and plug the lead into **PWR IN**, the outer micro-USB socket. The data socket stays empty.
 2. Face the rear cable notch away from you. Set the board components up, microSD to your right and GPIO holes closest to you. Line up the four holes with the tapered pins. Press gently beside the holes until the four short edge clips seat. Stop if the board bows.
@@ -68,11 +70,11 @@ The 25 lower slots and three rows of 15 lid vents provide a passive airflow path
 
 ## Edit or rebuild
 
-- The [CadQuery source](case.py) generates `silk/models/Foothold.step` with the two shells and their color regions in the assembled position. The full download includes this STEP export. In a source checkout, generate it locally with the first command below. The board and cable are reference dimensions.
-- [Base.stl](silk/models/Base.stl) and [Lid.stl](silk/models/Lid.stl) are ready for monochrome printing in millimeters. For manual multicolor import, group each shell with its matching `-white` and `-lime` meshes. Also include `Base-black.stl` with the tray, assigning it to white or black. Preserve relative coordinates. These five accent meshes fill the recesses during printing.
+- The [CadQuery source](case.py) generates `silk-v2/models/Foothold.step` with the two shells and their color regions in the assembled position. The full download includes this STEP export. In a source checkout, generate it locally with the first command below. The board and cable are reference dimensions.
+- [Base.stl](silk-v2/models/Base.stl) and [Lid.stl](silk-v2/models/Lid.stl) are ready for monochrome printing in millimeters. For manual multicolor import, group each shell with its matching `-white` and `-lime` meshes. Also include `Base-black.stl` with the tray, assigning it to white or black. Preserve relative coordinates. These five accent meshes fill the recesses during printing.
 - The [project generator](bambu.py) uses Bambu Studio's own local profiles. Its default paths are for macOS. Set `--app` and `--profiles` for another installation.
 
-From this directory, use [uv](https://docs.astral.sh/uv/) to regenerate the models and the case projects in `silk/`. Add `--plate smooth` or `--plate textured` to the second command to build a single set. Keep `docs/foothold.svg` in its original location. The separate fixture project preserves the stock gap. For a custom grip, slice the regenerated `Cable-fit-test.stl`.
+From this directory, use [uv](https://docs.astral.sh/uv/) to regenerate the models and the case projects in `silk-v2/`. Add `--plate smooth` or `--plate textured` to the second command to build a single set. Keep `docs/foothold.svg` in its original location. The separate fixture project preserves the stock gap. For a custom grip, slice the regenerated `Cable-fit-test.stl`.
 
 ```sh
 uv run --python 3.12 case.py
@@ -83,7 +85,7 @@ The unloaded jaw gap is 2.05 mm. For a thicker jacket, try `uv run --python 3.12
 
 The generator checks solid validity, closed print meshes, inlay volumes, shell and hardware clearances, room for the grip to spread, and the STEP round trip. The hardware checks use simplified envelopes and exclude the intentional grip interference. The project generator reopens and dry-slices each saved project, checks both objects and filament assignments, and checks plate limits and prime tower separation. These checks do not measure spring force or heat.
 
-For repository contributions, review generated files and record their exact paths and digests in `scripts/guard-push.cjs`. Use fresh paths for revised binary files so older commits remain verifiable. The earlier black case with the hexagonal grille remains in the original `prints/`, `views/` and `models/` directories in the repository.
+For repository contributions, review generated files and record their exact paths and digests in `scripts/guard-push.cjs`. Use fresh paths for revised binary files so older commits remain verifiable. The `silk/` directory in the repository contains the original, thinner grip. The earlier black case with the hexagonal grille remains in the original `prints/`, `views/` and `models/` directories in the repository.
 
 ## Design sources
 

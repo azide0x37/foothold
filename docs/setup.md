@@ -6,7 +6,7 @@ Each household gets a Pi, a microSD card and a printed setup card. The Pi connec
 | --- | --- |
 | Library | A [reachable UniFi WireGuard server](https://help.ui.com/hc/en-us/articles/115005445768-UniFi-Gateway-WireGuard-VPN-Server) with a dedicated IPv4 subnet, zone-based firewall and local API access. Run Jellyfin at a stable private IPv4 address on HTTP port 8096 with an empty base URL. Create a non-admin account for the viewer. |
 | TV | Trusted 2.4 GHz WPA2 Personal Wi-Fi and private IPv4 DHCP. The Pi, phone and TV must be able to reach each other on the same subnet. On a dual-band network, the TV can use 5 GHz. |
-| Device | Raspberry Pi Zero W or Zero 2 W, a fresh microSD card and reliable micro-USB power. The [snap-fit case](https://github.com/azide0x37/foothold/tree/main/hardware/pi-zero-case) fits either board without headers. |
+| Device | Raspberry Pi Zero W or Zero 2 W, a fresh microSD card and reliable micro-USB power. The [snap-fit case](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md) fits either board without headers. |
 
 Use trusted networks at both ends. Anyone on the Pi’s subnet can try the shared ports. WireGuard protects the connection between homes. Local HTTP sign-in and app data are unencrypted. Enforce the peer’s access at the gateway and require sign-in for every service. Read the [security guide](../SECURITY.md) before sharing.
 

@@ -2,11 +2,11 @@
 
 **Watch your Jellyfin library on a TV in another home.** Give someone a Raspberry Pi Zero W or Zero 2 W and a printed setup card. The Pi connects back to your UniFi gateway over WireGuard. They use the Jellyfin app on their TV without installing a VPN or changing their router.
 
-[Set up a Pi](docs/setup.md) · [Print the case](https://github.com/azide0x37/foothold/tree/main/hardware/pi-zero-case) · [Share a web app](docs/automation.md#one-web-app)
+[Set up a Pi](docs/setup.md) · [Print the case](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md) · [Share a web app](docs/automation.md#one-web-app)
 
-[![The green Foothold case, closed and open to show the Pi Zero, board clips and captive power lead](docs/foothold-case.jpg)](https://github.com/azide0x37/foothold/tree/main/hardware/pi-zero-case)
+[![The green Foothold case, closed and open to show the Pi Zero, board clips and captive power lead](docs/foothold-case.jpg)](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md)
 
-The snap-fit case holds a headerless Pi and a straight micro-USB plug. Only the cord comes out. Print both halves on one A1 mini plate in one, three or four colors.
+The snap-fit case holds a headerless Pi and a straight micro-USB plug. Only the cord comes out. Print both halves together with the [three-color A1 mini project](https://github.com/azide0x37/foothold/raw/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/v3/Foothold-Trio-A1-mini-0.4.3mf), or choose [embossed or plain STLs](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md).
 
 ## At the TV
 

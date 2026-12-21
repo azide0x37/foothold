@@ -30,7 +30,7 @@ Phone ──┘                                      └── Approved services
 
 ## Try it without a Pi
 
-This is a **source preview**. Use macOS or Linux with Git, Go 1.25.0+ and Make. The previews bind to your computer’s loopback interface and use sample services. You need no gateway, SD card or account.
+This is a **source preview**. Use macOS or Linux with Git, Go 1.26.0+ and Make. The previews bind to your computer’s loopback interface and use sample services. You need no gateway, SD card or account.
 
 ```sh
 git clone https://github.com/azide0x37/foothold.git

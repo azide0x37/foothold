@@ -4,7 +4,7 @@ Pick a small behavior you can show with invented data. For example, demonstrate 
 
 ## Run the two phone screens
 
-Fork the repository, clone your fork and make a branch from current `main`. Use Go 1.25.0 or newer and Make on macOS or Linux. At the repository root, run `make build`, then `./dist/foothold preview --services`. Open [the loopback preview](http://127.0.0.1:8787/) in a browser. Stop the process and run `./dist/foothold preview --home` for the shared services page.
+Fork the repository, clone your fork and make a branch from current `main`. Use Go 1.26.0 or newer and Make on macOS or Linux. At the repository root, run `make build`, then `./dist/foothold preview --services`. Open [the loopback preview](http://127.0.0.1:8787/) in a browser. Stop the process and run `./dist/foothold preview --home` for the shared services page.
 
 ## Protect private files before pushing
 

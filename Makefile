@@ -1,7 +1,7 @@
 GO ?= go
 BUILD = $(GO) build -trimpath -buildvcs=false -ldflags="-s -w"
 
-.PHONY: build test preview check bundle catalog
+.PHONY: build test preview check bundle catalog install-hooks
 build:
 	mkdir -p dist
 	CGO_ENABLED=0 $(BUILD) -o dist/foothold ./cmd/foothold
@@ -23,6 +23,9 @@ catalog:
 
 bundle: build catalog
 	sh scripts/bundle.sh "$(GO)"
+
+install-hooks:
+	node scripts/guard-push.cjs --install
 
 preview:
 	$(GO) run ./cmd/foothold preview

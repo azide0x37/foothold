@@ -59,8 +59,8 @@ func New(ctx context.Context, c *unifi.Client, o Options) (*Plan, error) {
 			return nil, err
 		}
 	}
-	if _, err := os.Lstat(o.Out); !os.IsNotExist(err) {
-		return nil, errors.New("choose a new private output directory")
+	if err := kit.CheckOutput(o.Out); err != nil {
+		return nil, err
 	}
 	media, err := netip.ParseAddr(o.Media)
 	if err != nil || !media.Is4() || !media.IsPrivate() {

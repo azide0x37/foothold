@@ -14,7 +14,7 @@ import (
 func TestWebOnlyThroughWireGuard(t *testing.T) {
 	const local = "foothold-calm-fox.local"
 	const origin = "http://" + local + ":8000"
-	const remote = "docs.example.org"
+	const remote = "recipes.example.org"
 	var posts atomic.Int32
 	wg := loopbackPeer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.HasPrefix(r.RemoteAddr, "10.0.99.9:") || r.Host != remote || r.Header.Get("X-Forwarded-For") != "" || r.Header.Get("Remote-User") != "" {
@@ -35,12 +35,12 @@ func TestWebOnlyThroughWireGuard(t *testing.T) {
 			w.WriteHeader(404)
 		}
 	}), func(cfg *config.Tunnel, _ *netstack.Net) {
-		cfg.Web = &config.WebApp{Name: "Paperless-ngx", Port: 8000, Host: remote}
+		cfg.Web = &config.WebApp{Name: "Recipes", Port: 8000, Host: remote}
 	})
 	if err := wg.ProbeWeb(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	for _, target := range []string{"192.168.1.10:8096", "192.168.1.10:22", "192.168.1.11:8000", "docs.example.org:8000"} {
+	for _, target := range []string{"192.168.1.10:8096", "192.168.1.10:22", "192.168.1.11:8000", "recipes.example.org:8000"} {
 		if c, err := wg.transport.DialContext(t.Context(), "tcp", target); err == nil {
 			c.Close()
 			t.Fatal("unexpected target", target)
@@ -85,7 +85,7 @@ func TestWebOnlyThroughWireGuard(t *testing.T) {
 	for _, p := range []string{"/", "/services"} {
 		w := call("GET", p, local, good)
 		s := w.Body.String()
-		if w.Code != 200 || strings.Contains(s, "Jellyfin") || strings.Contains(s, ":8096") || strings.Contains(s, remote) || !strings.Contains(s, origin+"/") || !strings.Contains(s, "Paperless-ngx") {
+		if w.Code != 200 || strings.Contains(s, "Jellyfin") || strings.Contains(s, ":8096") || strings.Contains(s, remote) || !strings.Contains(s, origin+"/") || !strings.Contains(s, "Recipes") {
 			t.Fatal("unexpected web-only directory")
 		}
 	}

@@ -413,3 +413,14 @@ func TestImportedProfile(t *testing.T) {
 		t.Fatal("treated missing state as an offline kit")
 	}
 }
+
+func TestPlanRefusesCheckoutBeforeGateway(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, ".git"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	o := Options{Name: "bob", Country: "US", Media: "192.168.20.10", Out: filepath.Join(root, "bob")}
+	if _, err := New(t.Context(), nil, o); err == nil || !strings.Contains(err.Error(), "Git checkout") {
+		t.Fatalf("unsafe destination reached planning: %v", err)
+	}
+}

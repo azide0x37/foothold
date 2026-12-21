@@ -83,7 +83,7 @@ func managed(args []string) error {
 		f.StringVar(&opt.Allow, "allow", "", "additional TCP services to enable immediately, e.g. 1883,192.168.20.11:2283")
 		f.StringVar(&opt.Reserve, "reserve", "", "prepare additional TCP ports without granting access")
 		f.StringVar(&opt.Catalog, "catalog", "", "Alice-side live catalog private IPv4:port for future TCP services")
-		f.StringVar(&opt.Out, "out", "", "new private kit directory, defaults to household name")
+		f.StringVar(&opt.Out, "out", "", "new private directory outside Git, defaults to household name")
 		f.StringVar(&arch, "arch", "armv6", "armv6 for 32-bit Pi OS or arm64 for 64-bit")
 	case "write":
 		f.StringVar(&opt.Out, "kit", "", "path to the private kit")

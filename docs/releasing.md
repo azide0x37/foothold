@@ -1,23 +1,37 @@
 # Preparing a Foothold release
 
-Only the repository owner publishes releases. Builds run on GitHub-hosted runners with read-only repository access. No job creates a tag, a draft or a release. Anyone can reproduce a local build with `make bundle` and `bash scripts/check-bundle.sh`. A passing build still needs hardware validation.
+Only the repository owner publishes releases. No workflow creates a tag, draft or release. **Hold the first release until the v4 [hardware checks](hardware.md) pass** and the owner explicitly decides to release. Record the tested revision, results, upgrade steps and cases requiring a new card. Never include actual network details or a setup QR in release notes.
 
 ## Rehearse without releasing
 
-Use the [build workflow](https://github.com/azide0x37/foothold/actions/workflows/check.yml) on protected `main`. Review the source guard, race tests, browser tests and all four native bundles. Every bundle contains the host tool, Linux publisher tools, ARMv6 and ARM64 Pi daemons, documentation and license notices. The manifest excludes per-household configuration, SD images and credentials. The archives are unsigned command-line builds.
+The [build workflow](https://github.com/azide0x37/foothold/actions/workflows/check.yml) tests the Go minimum declared in `go.mod` with toolchain switching disabled and builds with the pinned current Go version. Check the race, browser and four native bundle jobs. Each archive includes the host tool, Linux publisher tools, ARMv6 and ARM64 Pi daemons, documentation and notices. Run `make bundle` and `bash scripts/check-bundle.sh` for the local platform.
 
-Record the [hardware checks](hardware.md) performed for this revision. Document any gaps, upgrade steps and cases requiring a new card. Never use real network details or a setup QR in release notes.
+Only successful pushes to protected main or verified version tags produce candidates. A separate GitHub-hosted job checks the four archive hashes and creates [build attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). It never checks out the repository or executes the archives. This establishes build origin. Platform signing, hardware validation and publication are separate decisions.
+
+From a trusted, up-to-date clone with GitHub CLI, jq, shasum and tar, select the main **push** run and independently record its full commit SHA. Set `RUN_ID` and `SHA`, then run the following command with an unused destination.
+
+```sh
+bash scripts/verify-candidate.sh "$RUN_ID" "$SHA" refs/heads/main ~/foothold-rehearsal
+```
+
+The verifier requires all eight successful build jobs in the same attempt, exactly four unexpired artifacts, the expected hashes, regular files from the commit’s manifest, and GitHub-hosted build provenance matching the repository, workflow, ref, SHA, run and attempt. If any check fails, discard the candidate directory. Never combine runs. Smoke-test the verified native tool with `./dist/foothold help` and both previews.
 
 ## Publish only after an explicit release decision
 
-1. Start from a clean, current `main`. Check the merged commit's **push** run and its exact SHA. Wait for **Foothold CI** and every individual job to succeed. For a release, the owner creates an annotated tag of the form `vMAJOR.MINOR.PATCH` at that commit. Treat tags as permanent. If a release build needs a code change, submit a PR and choose a new version.
-2. Wait for a fresh successful **push** run on the version tag. Confirm its SHA matches the tag and the tested main commit. Never publish a PR artifact, a manual run or a mixture of runs. If artifacts have expired, rerun all jobs on the same tag and verify the revision again.
-3. Download exactly four `foothold-*` artifacts from that run into an empty directory using `gh run download RUN_ID --repo azide0x37/foothold --pattern 'foothold-*'`. Expect one archive and one checksum each for `darwin-amd64`, `darwin-arm64`, `linux-amd64` and `linux-arm64`.
-4. Verify each checksum from its artifact directory with `shasum -a 256 -c *.tar.gz.sha256`. Compare each archive listing with `scripts/bundle-files.txt` at the tag. Smoke-test the native tool with `./dist/foothold help` and both previews. Check that the README, LICENSE, NOTICE and dependency notices are intact.
-5. Only then prepare a draft on the existing tag. Attach only the four archives and four checksum files. Include the commit, source run, compatibility, hardware results, known issues and upgrade instructions. Verify the complete draft before publishing. Published releases are immutable. Afterwards, independently download the public assets and compare their hashes with the verified candidates.
+1. Verify the exact main revision and hardware results above. Only then may the owner create an annotated `vMAJOR.MINOR.PATCH` tag at that commit. Treat tags as permanent. Use a new PR and version for corrections.
+2. Wait for the **tag push** run. Set `TAG_RUN_ID` to its run ID and `TAG` to the version including the leading v. Keep the original tested SHA. Run `bash scripts/verify-candidate.sh "$TAG_RUN_ID" "$SHA" "refs/tags/$TAG" ~/foothold-release`. This also checks the annotated tag target. Rerun all jobs on the same tag if artifacts expire.
+3. Only after verification, prepare a draft using the existing tag. Attach the four archives and their four checksums. Include the commit, source run, compatibility, hardware results, known issues and upgrade instructions. Verify the complete draft before publishing. Published releases are immutable. Independently download the public assets and compare their hashes with the verified candidates.
 
 ## Repository controls
 
-Two rulesets protect `main`. Every merge needs a current pull request with resolved conversations and all required checks from GitHub Actions. The owner can merge their own passing PRs. Other contributors need owner review. A separate rule limits `v*` tag creation to the owner and prevents tag changes and deletion.
+Two rulesets protect `main`. Every merge requires a current PR with resolved conversations and all required GitHub Actions checks. The owner can merge their own passing PRs. Other contributors need owner review. Only the owner can create `v*` tags. Separate restrictions prevent their update or deletion.
 
-Keep Actions restricted to the necessary repositories and full commit IDs. Review workflow, dependency, manifest and policy changes together. Keep token permissions read-only, credential persistence off and signing credentials outside CI. Use [private reporting](https://github.com/azide0x37/foothold/security/advisories/new) for suspected compromise.
+The required **Foothold policy** status is posted to the exact PR head by [Check CI policy](../.github/workflows/policy.yml) from protected main. It compares Git tree entries, including modes, for workflows, build scripts, tests, dependencies and repository controls. The privileged job consumes only GitHub metadata. Never check out PR code, load caches or download PR artifacts in it.
+
+When these controls change, inspect the full diff against current main, including script contents and pinned actions. Confirm run permissions, the independent tests and the complete reviewed head SHA. Only the owner can explicitly approve that SHA. Run the following from a trusted shell with `PR` and `REVIEWED_SHA` set.
+
+```sh
+gh workflow run policy.yml --repo azide0x37/foothold --ref main -f pr="$PR" -f approve_head="$REVIEWED_SHA"
+```
+
+Omit `approve_head` to recheck without granting approval. Every new head needs a fresh result. Verify the status links to the protected policy workflow and review the individual build jobs before merging. The GitHub Actions app identity is shared by workflows, so keep repository write access restricted to the owner. Keep full-SHA action pins and the allowlist enabled. The only write scopes in CI are the isolated commit status and provenance jobs. Use [private reporting](https://github.com/azide0x37/foothold/security/advisories/new) for suspected compromise.

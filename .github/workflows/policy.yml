@@ -1,0 +1,82 @@
+name: Check CI policy
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open pull request number
+        required: true
+        type: string
+      approve_head:
+        description: Owner only. Full reviewed head SHA to approve CI changes. Leave empty to recheck.
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  policy:
+    name: Compare protected files
+    if: github.repository == 'azide0x37/foothold' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.pr || github.event.pull_request.number }}
+      REQUESTED: ${{ inputs.approve_head }}
+      EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+      POLICY_SHA: ${{ github.workflow_sha }}
+      OWNER_ID: ${{ github.event.repository.owner.id }}
+    steps:
+      # No checkout, PR scripts, caches, artifacts or evaluation of filenames.
+      # Only the commit status is attached to the PR. This job runs on main.
+      - name: Require unchanged controls or explicit approval of this head
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          api="repos/$GITHUB_REPOSITORY"
+          get_pair() {
+            gh api "$api/pulls/$PR" | jq -er '
+              select(.state == "open" and .base.ref == "main") |
+              [.base.sha,.head.sha] | join(" ")'
+          }
+          pair=$(get_pair)
+          read -r base head <<< "$pair"
+          [[ "$head" =~ ^[a-f0-9]{40}$ && "$base" == "$POLICY_SHA" ]]
+          if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
+            [[ "$head" == "$EVENT_HEAD" && -z "$REQUESTED" ]]
+          elif [[ -n "$REQUESTED" ]]; then
+            [[ "$GITHUB_ACTOR_ID" == "$OWNER_ID" && "$REQUESTED" == "$head" ]]
+          fi
+          status() {
+            gh api --method POST "$api/statuses/$head" --silent \
+              -f context='Foothold policy' -f state="$1" -f description="$2" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          }
+          status pending 'Comparing CI controls against protected main'
+          controls() {
+            gh api "$api/git/trees/$1?recursive=1" | jq -ce '
+              select(.truncated == false and (.tree | type) == "array") |
+              [.tree[] | select(.type != "tree") |
+                select(.path | test("^(\\.github|scripts|tests|vendor)(/|$)|(^|/)(Makefile|GNUmakefile|go\\.(mod|sum|work|work\\.sum)|\\.git(attributes|ignore|modules)|[^/]*_test\\.go)$";"i")) |
+                {path,mode,type,sha}] | sort_by(.path)'
+          }
+          controls "$base" > "$RUNNER_TEMP/base"
+          controls "$head" > "$RUNNER_TEMP/head"
+          [[ "$(get_pair)" == "$pair" ]]
+          if cmp -s "$RUNNER_TEMP/base" "$RUNNER_TEMP/head"; then
+            status success 'CI controls match protected main'
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$REQUESTED" == "$head" ]]; then
+            status success 'Owner approved CI changes at this exact commit'
+          else
+            status failure 'CI controls changed. Owner review of this exact commit is required.'
+            echo 'See docs/releasing.md for the owner review procedure.'
+            exit 1
+          fi

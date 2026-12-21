@@ -4,7 +4,13 @@ Pick a small behavior you can show with invented data. For example, demonstrate 
 
 ## Run the two phone screens
 
-Fork the repository, clone your fork and make a branch from current `main`. Use Go 1.25 or newer and Make on macOS or Linux. At the repository root, run `make build`, then `./dist/foothold preview --services`. Open [the loopback preview](http://127.0.0.1:8787/) in a browser. Stop the process and run `./dist/foothold preview --home` for the shared services page.
+Fork the repository, clone your fork and make a branch from current `main`. Use Go 1.25.0 or newer and Make on macOS or Linux. At the repository root, run `make build`, then `./dist/foothold preview --services`. Open [the loopback preview](http://127.0.0.1:8787/) in a browser. Stop the process and run `./dist/foothold preview --home` for the shared services page.
+
+## Protect private files before pushing
+
+From trusted `main` with Node.js 22 or newer, run `make install-hooks` once per clone before creating a branch. Git does not distribute live hooks on clone. The installer copies the reviewed script into Git’s hooks directory and refuses to replace an existing hook or custom hooks path. To update it, inspect the diff against the installed copy first. If you maintain your own hook chain, install the reviewed copy as an executable named `pre-push` outside the working tree and forward Git’s input to it.
+
+The hook checks each outgoing commit, even if a later commit removes the file. It blocks private kit paths, common key formats, unreviewed images, archives and binary files. Keep real credentials and screenshots outside the checkout. Only reviewed synthetic images at the recorded path and SHA-256 digest are accepted. Review new images locally and update the digest list and installed copy before pushing. A local hook is optional and cannot recognize every credential. Inspect staged changes yourself. Report exposure privately and rotate affected credentials immediately.
 
 ## Test a change
 
@@ -12,6 +18,8 @@ Install Node.js 22+ and Google Chrome for the two browser checks. You can run th
 
 ```sh
 bash scripts/check-source.sh
+node scripts/guard-push.cjs
+bash scripts/test-guard-push.sh
 make check bundle
 bash scripts/check-bundle.sh
 npm ci --prefix tests --ignore-scripts

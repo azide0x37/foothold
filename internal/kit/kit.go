@@ -52,6 +52,9 @@ func card(s config.Setup) ([]byte, error) {
 // Write requires a new directory. If interrupted, never mistake a partial kit
 // for a complete one. The printable setup card stays outside the boot partition.
 func Write(out, binary string, s config.Setup, t config.Tunnel) error {
+	if err := CheckOutput(out); err != nil {
+		return err
+	}
 	if t.Web != nil {
 		s.WebApp = t.Web.Name
 		s.Services = fmt.Sprintf("Everyone on this Wi-Fi can open %s on port %d. Only use this on a trusted network. The connection from your device to the Pi uses unencrypted HTTP.", t.Web.Name, t.Port())
@@ -74,9 +77,6 @@ func Write(out, binary string, s config.Setup, t config.Tunnel) error {
 	html, err := card(s)
 	if err != nil {
 		return err
-	}
-	if _, err := os.Lstat(out); !os.IsNotExist(err) {
-		return fmt.Errorf("choose an unused output directory: %s", out)
 	}
 	tmp, err := os.MkdirTemp(filepath.Dir(out), ".foothold-*")
 	if err != nil {

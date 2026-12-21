@@ -117,6 +117,9 @@ func (im *Image) Build(ctx context.Context, dir string) (string, error) {
 	if err != nil || strings.Contains(abs, "@@") {
 		return "", errors.New("invalid output directory")
 	}
+	if err := checkPrivateDir(abs); err != nil {
+		return "", err
+	}
 	out := filepath.Join(abs, "foothold.img")
 	if _, err := os.Lstat(out); !os.IsNotExist(err) {
 		return "", errors.New("output image already exists")

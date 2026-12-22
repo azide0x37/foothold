@@ -51,7 +51,7 @@ Keep both households' credentials separate. New network behavior needs a working
 ## Open a pull request
 
 1. Explain the change in terms of the operator or the person using the Pi. Include reproduction steps and the checks you ran. Flag anything that still needs hardware.
-2. For UI work, use the synthetic preview screenshots in `dist/`. Inspect them before updating the matching images in `docs/`. The [mark](internal/portal/web/mark.svg) and [README illustration](docs/foothold.svg) are hand-drawn SVGs.
+2. The browser tests capture the device screens in `dist/` with synthetic data. They hide the loopback warning during capture and restore it afterward. Inspect each image before adding it under a new path in `docs/screens/`. Keep the old digest for history and add the new one. Update the links and `scripts/bundle-files.txt` together. The [mark](internal/portal/web/mark.svg) and [README illustration](docs/foothold.svg) are hand-drawn SVGs.
 3. Stage specific files, inspect `git diff --cached` and run `bash scripts/check-source.sh` again. The guard looks for ignored files and common key formats in the index. It cannot recognize every sensitive value. Never push a private kit and rely on CI to catch it.
 4. Target `main`. First-time contributors may need a maintainer to authorize the run. Resolve conversations and keep the branch current. The [workflow](https://github.com/azide0x37/foothold/actions/workflows/check.yml) checks Go, the two browser flows and four macOS/Linux bundles. The repository owner, **@azide0x37**, authorizes merges after checks pass.
 

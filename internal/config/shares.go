@@ -26,7 +26,7 @@ type Shares struct {
 func (s Shares) Dynamic() bool { return s.Catalog.IsValid() }
 func (s Shares) Notice() string {
 	if s.Dynamic() {
-		return "The library owner can share more TCP services with everyone on this Wi-Fi later. The Pi checks for changes automatically."
+		return "The library owner can add more TCP services for everyone on this network. Foothold applies changes automatically."
 	}
 	if len(s.Fixed) == 0 {
 		return ""
@@ -35,7 +35,10 @@ func (s Shares) Notice() string {
 	for i, v := range s.Fixed {
 		ports[i] = strconv.Itoa(int(v.Port()))
 	}
-	return "Everyone on this Wi-Fi can reach the extra services the library owner enables on TCP ports " + strings.Join(ports, ", ") + "."
+	if len(ports) == 1 {
+		return "The library owner can also share a service on TCP port " + ports[0] + "."
+	}
+	return "The library owner can also share services on TCP ports " + strings.Join(ports, ", ") + "."
 }
 
 func (s Shares) Validate(peer netip.Addr) error {

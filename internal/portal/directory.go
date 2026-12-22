@@ -139,9 +139,14 @@ func Directory(localName, ip string, preview bool, snapshot func() DirectoryStat
 				name = "services"
 			}
 			_ = directoryPage.ExecuteTemplate(w, name, view)
-		case "/directory.css", "/directory.js", "/mark.svg":
-			kind := map[string]string{"/directory.css": "text/css", "/directory.js": "text/javascript", "/mark.svg": "image/svg+xml"}[r.URL.Path]
-			w.Header().Set("Content-Type", kind+"; charset=utf-8")
+		case "/directory.css", "/directory.js", "/mark.svg", "/case.webp":
+			kind := map[string]string{
+				"/directory.css": "text/css; charset=utf-8",
+				"/directory.js":  "text/javascript; charset=utf-8",
+				"/mark.svg":      "image/svg+xml; charset=utf-8",
+				"/case.webp":     "image/webp",
+			}[r.URL.Path]
+			w.Header().Set("Content-Type", kind)
 			body, _ := files.ReadFile("web" + r.URL.Path)
 			w.Write(body)
 		default:

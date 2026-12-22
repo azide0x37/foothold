@@ -61,13 +61,13 @@ function fillWiFi({name, key}) {
   }
   ssid.value = ssid.disabled ? "" : name;
   password.value = key;
-  statusLine.textContent = "Details filled in. Check the name before connecting.";
+  statusLine.textContent = "Details filled in. Check the Wi-Fi name before connecting.";
 }
 imageInput.addEventListener("change", async () => {
   const file = imageInput.files[0];
   if (!file) return;
   imageInput.disabled = true;
-  statusLine.textContent = "Reading on this phone…";
+  statusLine.textContent = "Reading the QR code…";
   const url = URL.createObjectURL(file);
   try {
     if (file.size > 18 * 1024 * 1024) throw Error();
@@ -84,7 +84,7 @@ imageInput.addEventListener("change", async () => {
     const code = jsQR(pixels.data, pixels.width, pixels.height);
     fillWiFi(parseWiFi(code.data));
   } catch {
-    statusLine.textContent = "Couldn’t read WPA2 Wi-Fi details. Try a closer crop or enter them above.";
+    statusLine.textContent = "Couldn’t read a WPA2 Wi-Fi code. Crop the image or enter the details above.";
   } finally {
     URL.revokeObjectURL(url);
     imageInput.value = "";

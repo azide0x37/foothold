@@ -1,4 +1,5 @@
 // Browser acceptance test. All credentials are synthetic and the server is loopback only.
+import { capture } from "./capture.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
@@ -40,7 +41,7 @@ try {
   assert.deepEqual(readFileSync(join(out, "bootfs/footholdd")),readFileSync("dist/footholdd-armv6"));
   assert.throws(() => execFileSync(cli, args, {stdio:"pipe"}));
   browser = await chromium.launch({channel:"chrome",headless:true});
-  const phone = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const phone = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   phone.setDefaultTimeout(5000);
   const errors = [], requests = [];
   phone.on("pageerror", e => errors.push(e));
@@ -65,7 +66,7 @@ try {
   assert(await phone.locator("#ssid").isHidden());
   assert.deepEqual(await picker.locator("option").allTextContents(),["Choose a network","Cedar House","Studio & Loft","Garden 🌿","Other network…"]);
   await picker.selectOption({label:"Studio & Loft"});
-  await phone.screenshot({path:"dist/portal.png",fullPage:true});
+  await capture(phone,"portal");
   const homeLink = await phone.evaluate(async data => {
     const source = new Image();
     const url = URL.createObjectURL(new Blob([new Uint8Array(data)], {type:"image/png"}));
@@ -108,10 +109,10 @@ try {
   assert.equal(await phone.locator("#password").getAttribute("type"),"text");
   await phone.locator("#toggle").click();
   await phone.locator(".join").click();
-  await phone.getByText("Switch back to Wi-Fi.").waitFor();
+  await phone.getByText("Rejoin your Wi-Fi").waitFor();
   assert.equal(await phone.locator(".url").getAttribute("href"),"http://foothold-calm-fox.local/");
   await phone.waitForTimeout(350);
-  await phone.screenshot({path:"dist/handoff.png",fullPage:true});
+  await capture(phone,"handoff");
   const posts=requests.filter(r=>r.method()==="POST");
   assert.equal(posts.length,1);
   assert.equal(posts[0].url(),url+"join");
@@ -136,21 +137,22 @@ try {
   await basic.locator("#network").selectOption({label:"Garden 🌿"});
   await basic.locator("#password").fill("12345678");
   await basic.locator(".join").click();
-  await basic.getByText("Switch back to Wi-Fi.").waitFor();
+  await basic.getByText("Rejoin your Wi-Fi").waitFor();
   await basic.goto(url);
   await basic.locator("#ssid").fill("Sample Wi-Fi");
   await basic.locator("#password").fill("12345678");
   await basic.locator(".join").click();
-  await basic.getByText("Switch back to Wi-Fi.").waitFor();
+  await basic.getByText("Rejoin your Wi-Fi").waitFor();
   extended = spawn(cli, ["preview", "--port", "0", "--services"]);
   const [withShares] = await once(extended.stdout, "data");
   const secondURL = withShares.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
-  const viewer = await browser.newPage({viewport:{width:375,height:812},hasTouch:true,isMobile:true});
+  const viewer = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   viewer.setDefaultTimeout(5000);
   await viewer.goto(secondURL);
   await viewer.getByText(/1883, 2283/).waitFor();
   await viewer.locator("#network").selectOption({label:"Cedar House"});
-  await viewer.screenshot({path:"dist/sharing.png",fullPage:true});
+  await capture(viewer,"sharing");
+  await viewer.setViewportSize({width:375,height:812});
   await viewer.locator("#password").fill("12345678");
   await viewer.locator(".join").click();
   const consent = viewer.getByRole("checkbox");
@@ -163,7 +165,7 @@ try {
   const pickedForm=new URLSearchParams((await picked).postData());
   assert.equal(pickedForm.get("network"),"0");
   assert(!pickedForm.has("ssid"));
-  await viewer.getByText("Switch back to Wi-Fi.").waitFor();
+  await viewer.getByText("Rejoin your Wi-Fi").waitFor();
   console.log("Passed boot kit, setup QR, manual entry, service consent, offline requests, handoff and responsive checks.");
 } finally {
   extended?.kill();

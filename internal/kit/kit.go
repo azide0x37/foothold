@@ -57,7 +57,7 @@ func Write(out, binary string, s config.Setup, t config.Tunnel) error {
 	}
 	if t.Web != nil {
 		s.WebApp = t.Web.Name
-		s.Services = fmt.Sprintf("Everyone on this Wi-Fi can open %s on port %d. Only use this on a trusted network. The connection from your device to the Pi uses unencrypted HTTP.", t.Web.Name, t.Port())
+		s.Services = fmt.Sprintf("Everyone on this network can open %s on port %d. Your connection to the Pi uses unencrypted HTTP.", t.Web.Name, t.Port())
 	}
 	if err := s.Validate(); err != nil {
 		return err

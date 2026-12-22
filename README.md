@@ -1,12 +1,19 @@
-# ![Foothold](docs/foothold.svg)
+# ![Foothold connecting two homes](docs/two-homes.webp)
 
-**Watch your Jellyfin library on a TV in another home.** Give someone a Raspberry Pi Zero W or Zero 2 W and a printed setup card. The Pi connects back to your UniFi gateway over WireGuard. They use the Jellyfin app on their TV without installing a VPN or changing their router.
+**What would you share if you were all on the same Wi-Fi?**
+
+| Friends | Family | Team |
+| :--- | :--- | :--- |
+| Road trip photos in **Immich** | Home movies on **Jellyfin** | Project links in **Karakeep** |
+| Film club picks on **Jellyfin** | Recipes saved in **Karakeep** | Lab sensors in **Home Assistant** |
+
+Keep your apps on your local network and off the public internet. **Take a Pi over and establish a Foothold.**
+
+Give someone a Raspberry Pi Zero W or Zero 2 W configured for the apps you choose. They plug it in and scan the setup card to connect it to their Wi-Fi. The Pi connects back to your UniFi gateway over WireGuard.
+
+They can watch Jellyfin on TV or [browse shared apps](docs/automation.md#service-directory) on their phone without installing a VPN or changing their router. Each app handles sign-in.
 
 [Set up a Pi](docs/setup.md) · [Print the case](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md) · [Share a web app](docs/automation.md#one-web-app)
-
-[![The green Foothold case, closed and open to show the Pi Zero, board clips and captive power lead](docs/foothold-case.jpg)](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md)
-
-The snap-fit case holds a headerless Pi and a straight micro-USB plug. Only the cord comes out. Print both halves together with the [three-color A1 mini project](https://github.com/azide0x37/foothold/raw/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/v3/Foothold-Trio-A1-mini-0.4.3mf), or choose [embossed or plain STLs](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md).
 
 ## At the TV
 
@@ -27,5 +34,11 @@ Use macOS or Linux with Git, Go 1.26.0+ and Make. [Prepare one card per househol
 Reserve extra TCP ports to [grant or revoke access later](docs/automation.md#change-access), or use [live sharing](docs/automation.md#live-sharing) to add ports on approved hosts. For a single HTTP app such as Paperless-ngx, [skip Jellyfin](docs/automation.md#one-web-app).
 
 **Use trusted networks.** Anyone on the Pi’s subnet can reach the shared ports. WireGuard encrypts the link between homes. Local HTTP traffic, including sign-in details, travels in plain text. Keep app authentication enabled and restrict the peer at the gateway.
+
+## Print the case
+
+[![The green Foothold case, closed and open to show the Pi Zero, board clips and captive power lead](docs/foothold-case.jpg)](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md)
+
+The snap-fit case holds a headerless Pi and a straight micro-USB plug. Only the cord comes out. Print both halves together with the [three-color A1 mini project](https://github.com/azide0x37/foothold/raw/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/v3/Foothold-Trio-A1-mini-0.4.3mf), or choose [embossed or plain STLs](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md).
 
 [Troubleshooting](docs/setup.md#recovery) · [Operator guide](docs/automation.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE) · [Notices](THIRD_PARTY.md)

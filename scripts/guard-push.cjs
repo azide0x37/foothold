@@ -12,6 +12,8 @@ const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], 
 });
 const text = (...args) => git(...args).toString('utf8').trim();
 const reviewed = new Map([
+  // Two homes artwork based on the printed case, with no photo metadata.
+  ['docs/two-homes.webp', '5462b2cf23c8ab6af091db8f4804261a25d8f91f21f6314c35945b7ea0563f6d'],
   // Fitted three-color plate, raised marks and unmarked shells.
   ['hardware/pi-zero-case/v3/Foothold-Embossed.stl', 'f257db159ff2f0aa2f40d66000b537609a2e894c87398b6b751c4cd2ecadafe7'],
   ['hardware/pi-zero-case/v3/Foothold-Plain-Bottom.stl', '6a01156c553aef720b0d0ad537e031d9caaf0d525fb66d95bb57ff4a6b382b70'],

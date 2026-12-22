@@ -9,6 +9,7 @@ docs/automation.md
 docs/setup.md
 docs/releasing.md
 docs/foothold.svg
+docs/two-homes.webp
 docs/foothold-case.jpg
 docs/screens/portal.png
 docs/screens/handoff.png

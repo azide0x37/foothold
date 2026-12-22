@@ -16,10 +16,12 @@ Choose a published tag on [Releases](https://github.com/azide0x37/foothold/relea
 
 Choose the archive for the computer preparing the card. Each one includes both Pi builds.
 
-| Operator computer | Intel or AMD (x86-64) | Apple silicon or ARM64 |
-| --- | --- | --- |
-| macOS | `foothold-darwin-amd64.tar.gz` | `foothold-darwin-arm64.tar.gz` |
-| Linux | `foothold-linux-amd64.tar.gz` | `foothold-linux-arm64.tar.gz` |
+| Operator computer | Archive |
+| --- | --- |
+| macOS on Apple silicon | `foothold-darwin-arm64.tar.gz` |
+| macOS on Intel | `foothold-darwin-amd64.tar.gz` |
+| Linux on ARM64 | `foothold-linux-arm64.tar.gz` |
+| Linux on x86-64 | `foothold-linux-amd64.tar.gz` |
 
 In a new private directory, set `TAG` to the exact tag and `ARCHIVE` to the filename above. Use a current [GitHub CLI](https://cli.github.com/) with attestation support. Run the following in a shell and stop on any error. On Linux, substitute `sha256sum` for `shasum -a 256` if needed.
 
@@ -36,7 +38,7 @@ tar -xzf "$ARCHIVE" &&
 ./dist/foothold help
 ```
 
-Keep the extracted folder together, including `dist/` and the hidden `.agents/` folder. All commands below run from its root. The [assistant instructions](../AGENTS.md) and [command map](agent.json) work from the same directory. The archive contains tools for preparing a fresh card. You still need Raspberry Pi OS Lite.
+Keep the extracted folder together, including `dist/` and the hidden `.agents/` folder. Run commands from its root. The [assistant instructions](../AGENTS.md) and [command map](agent.json) work from the same directory. You still need Raspberry Pi OS Lite. [Choose a setup](#choose-a-setup) to continue.
 
 ## Build the tools
 

@@ -4,11 +4,41 @@ Each household gets a Pi, a microSD card and a printed setup card. The Pi connec
 
 | Location | What you need |
 | --- | --- |
-| Library | A [reachable UniFi WireGuard server](https://help.ui.com/hc/en-us/articles/115005445768-UniFi-Gateway-WireGuard-VPN-Server) with a dedicated IPv4 subnet, zone-based firewall and local API access. Run Jellyfin at a stable private IPv4 address on HTTP port 8096 with an empty base URL. Create a non-admin account for the viewer. |
+| Library | A [reachable UniFi WireGuard server](https://help.ui.com/hc/en-us/articles/115005445768-UniFi-Gateway-WireGuard-VPN-Server) with a dedicated IPv4 subnet and firewall rules for the peer. Managed setup uses a zone-based firewall and local API access. For TV playback, run Jellyfin at a stable private IPv4 address on HTTP port 8096 with an empty base URL. Create a non-admin account for the viewer. For [one web app](automation.md#one-web-app), skip Jellyfin. |
 | TV | Trusted 2.4 GHz WPA2 Personal Wi-Fi and private IPv4 DHCP. The Pi, phone and TV must be able to reach each other on the same subnet. On a dual-band network, the TV can use 5 GHz. |
 | Device | Raspberry Pi Zero W or Zero 2 W, a fresh microSD card and reliable micro-USB power. The [snap-fit case](https://github.com/azide0x37/foothold/blob/d0542905c33aad236bb8caaa0dd3e957fe4dc617/hardware/pi-zero-case/README.md) fits either board without headers. |
 
 Use trusted networks at both ends. Anyone on the Pi’s subnet can try the shared ports. WireGuard protects the connection between homes. Local HTTP sign-in and app data are unencrypted. Enforce the peer’s access at the gateway and require sign-in for every service. Read the [security guide](../SECURITY.md) before sharing.
+
+## Download the tools
+
+Choose a published tag on [Releases](https://github.com/azide0x37/foothold/releases). Check its hardware notes first. If there is no suitable build, [build from source](#build-the-tools).
+
+Choose the archive for the computer preparing the card. Each one includes both Pi builds.
+
+| Operator computer | Archive |
+| --- | --- |
+| macOS on Apple silicon | `foothold-darwin-arm64.tar.gz` |
+| macOS on Intel | `foothold-darwin-amd64.tar.gz` |
+| Linux on ARM64 | `foothold-linux-arm64.tar.gz` |
+| Linux on x86-64 | `foothold-linux-amd64.tar.gz` |
+
+In a new private directory, set `TAG` to the exact tag and `ARCHIVE` to the filename above. Use a current [GitHub CLI](https://cli.github.com/) with attestation support. Run the following in a shell and stop on any error. On Linux, substitute `sha256sum` for `shasum -a 256` if needed.
+
+```sh
+repo=azide0x37/foothold
+gh release download "${TAG:?Set TAG}" --repo "$repo" \
+  --pattern "${ARCHIVE:?Set ARCHIVE}" --pattern "$ARCHIVE.sha256" &&
+gh release verify-asset "$TAG" "$ARCHIVE" --repo "$repo" &&
+gh release verify-asset "$TAG" "$ARCHIVE.sha256" --repo "$repo" &&
+gh attestation verify "$ARCHIVE" --repo "$repo" --deny-self-hosted-runners \
+  --signer-workflow "$repo/.github/workflows/check.yml" --source-ref "refs/tags/$TAG" &&
+shasum -a 256 -c "$ARCHIVE.sha256" &&
+tar -xzf "$ARCHIVE" &&
+./dist/foothold help
+```
+
+Keep the extracted folder together, including `dist/` and the hidden `.agents/` folder. Run commands from its root. The [assistant instructions](../AGENTS.md) and [command map](agent.json) work from the same directory. You still need Raspberry Pi OS Lite. [Choose a setup](#choose-a-setup) to continue.
 
 ## Build the tools
 
@@ -20,7 +50,9 @@ cd foothold
 make build
 ```
 
-For an existing dedicated client profile, use [offline setup](automation.md#offline-setup). To share one HTTP app without Jellyfin, follow [one web app](automation.md#one-web-app). Both paths leave firewall configuration to you.
+## Choose a setup
+
+For Jellyfin with managed gateway rules, continue below. For an existing dedicated client profile, use [offline setup](automation.md#offline-setup). To share one HTTP app without Jellyfin, follow [one web app](automation.md#one-web-app). Both paths leave firewall configuration to you.
 
 ## Connect to UniFi
 

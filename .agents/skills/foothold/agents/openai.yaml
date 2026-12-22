@@ -1,0 +1,5 @@
+interface:
+  display_name: "Foothold"
+  short_description: "Set up a Pi and manage shared services with Foothold"
+  brand_color: "#103A34"
+  default_prompt: "Use $foothold to plan my Pi setup, show the access it would grant and stop before making changes."

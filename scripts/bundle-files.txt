@@ -1,4 +1,8 @@
 README.md
+AGENTS.md
+.agents/skills/foothold/SKILL.md
+.agents/skills/foothold/agents/openai.yaml
+docs/agent.json
 SECURITY.md
 LICENSE
 NOTICE

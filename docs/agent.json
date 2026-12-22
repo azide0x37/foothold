@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "project": "Foothold",
+  "repository": "https://github.com/azide0x37/foothold",
+  "root_marker": "AGENTS.md",
+  "guides": {
+    "skill": ".agents/skills/foothold/SKILL.md",
+    "interface": ".agents/skills/foothold/agents/openai.yaml",
+    "setup": "docs/setup.md",
+    "operator": "docs/automation.md",
+    "security": "SECURITY.md",
+    "acceptance": "docs/hardware.md"
+  },
+  "executable": "./dist/foothold",
+  "operator_platforms": ["darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64"],
+  "pi_os": [
+    {"models": ["Zero W", "Zero 2 W"], "bits": 32, "arch": "armv6"},
+    {"models": ["Zero 2 W"], "bits": 64, "arch": "arm64"}
+  ],
+  "local_examples": {
+    "help": ["help"],
+    "setup": ["preview", "--services", "--port", "0"],
+    "directory": ["preview", "--home", "--port", "0"]
+  },
+  "commands": {
+    "help":      {"default": "local_help"},
+    "preview":   {"default": "loopback_demo"},
+    "unifi":     {"default": "read_gateway"},
+    "provision": {"default": "read_gateway_and_plan", "apply_flag": "--apply", "changes": ["gateway", "kit", "optional_media"]},
+    "grant":     {"default": "read_gateway_and_plan", "apply_flag": "--apply", "changes": ["gateway"]},
+    "revoke":    {"default": "read_gateway_and_plan", "apply_flag": "--apply", "changes": ["gateway"]},
+    "write":     {"default": "inspect_kit_and_target", "apply_flag": "--apply", "changes": ["media_or_image"]},
+    "prepare":   {"default": "create_private_kit"},
+    "verify":    {"default": "live_tunnel_check", "requires_pi_off": true},
+    "catalog":   {"default": "listen_and_poll_gateway"}
+  },
+  "media": {
+    "--boot": "replace_boot_files",
+    "--image": "create_private_image_copy",
+    "--erase-disk": "erase_whole_removable_disk"
+  }
+}

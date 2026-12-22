@@ -29,11 +29,19 @@ They can watch Jellyfin on TV or [browse shared apps](docs/automation.md#service
 
 ## At the server
 
-Use macOS or Linux with Git, Go 1.26.0+ and Make. [Prepare one card per household](docs/setup.md#build-the-tools). Each Pi gets a dedicated WireGuard peer and its own firewall rules.
+On macOS or Linux, [download a verified release](docs/setup.md#download-the-tools) or [build from source](docs/setup.md#build-the-tools) with Git, Go 1.26.0+ and Make. [Prepare one card per household](docs/setup.md#prepare-the-card). Each Pi gets a dedicated WireGuard peer and its own firewall rules.
 
 Reserve extra TCP ports to [grant or revoke access later](docs/automation.md#change-access), or use [live sharing](docs/automation.md#live-sharing) to add ports on approved hosts. For a single HTTP app such as Paperless-ngx, [skip Jellyfin](docs/automation.md#one-web-app).
 
 **Use trusted networks.** Anyone on the Pi’s subnet can reach the shared ports. WireGuard encrypts the link between homes. Local HTTP traffic, including sign-in details, travels in plain text. Keep app authentication enabled and restrict the peer at the gateway.
+
+## Set up with an assistant
+
+Open the extracted release or checkout in Codex and try the [Foothold skill](.agents/skills/foothold/SKILL.md). For another assistant, point it to [AGENTS.md](AGENTS.md) and the [command map](docs/agent.json).
+
+> Use $foothold to plan a Zero 2 W for my family. Share Jellyfin now and reserve Immich for later. Show who can connect and how to revoke access. Stop before contacting my gateway or changing anything.
+
+Keep passwords, keys and QR codes out of chat. Enter Wi-Fi details on the phone during setup.
 
 ## Print the case
 
